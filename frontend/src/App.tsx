@@ -104,6 +104,8 @@ export default function App() {
   const [currentSession, setCurrentSession] = useState<HikeSession | null>(null);
   const [savedSessions, setSavedSessions] = useState<HikeSession[]>(getSavedSessions);
 
+  const [sessionError, setSessionError] = useState<string | null>(null);
+
   // Weather & Risk
   const [weatherRefresh, setWeatherRefresh] = useState(0);
   const [weatherResult, setWeatherResult] = useState<{ key: string; data: WeatherData | null } | null>(null);
@@ -470,14 +472,23 @@ export default function App() {
       status: 'completed',
       maxRiskLevel: riskAssessment?.level || currentSession.maxRiskLevel
     };
-    saveHikeSession(completedSession);
-    setSavedSessions(getSavedSessions());
-    setCurrentSession(null);
+    try {
+      setSavedSessions(saveHikeSession(completedSession));
+      setCurrentSession(null);
+      setSessionError(null);
+    } catch {
+      setCurrentSession({ ...currentSession, status: 'paused' });
+      setSessionError('Could not save this hike. Your track is kept open. Retry saving before closing this page.');
+    }
   };
 
   const handleDeleteSession = (id: string) => {
-    deleteHikeSession(id);
-    setSavedSessions(getSavedSessions());
+    try {
+      setSavedSessions(deleteHikeSession(id));
+      setSessionError(null);
+    } catch {
+      setSessionError('Could not delete this hike. Please try again.');
+    }
   };
 
   const handleAddHazard = (newHz: HazardReport) => {
@@ -698,6 +709,7 @@ export default function App() {
 
               <div className="lg:col-span-4 space-y-4">
                 {/* Active Hike Session Recorder */}
+                {sessionError && <p role="alert">{sessionError}</p>}
                 <SessionTracker
                   currentSession={currentSession}
                   onStartSession={handleStartSession}
