@@ -214,3 +214,5 @@ The weather fallback accepted incomplete cache objects with a timestamp and warn
 GitHub main includes PR #13. The deployment and API could not be reached from this session. Earlier production HTTP findings remain historical.
 
 Session persistence repair now preserves a paused track after save failure, reports deletion failures and rejects damaged history before writes. Synthetic storage regression and isolated frontend typecheck/build passed.
+
+Session telemetry follow-up removes fabricated initial speed and fallback elevation aggregates. Current and older tracks derive elevation gain from complete breadcrumbs with consistent source. Missing or unknown provenance displays unavailable. Eleven Node regressions and isolated frontend typecheck/build passed.

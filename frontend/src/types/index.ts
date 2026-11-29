@@ -137,10 +137,6 @@ export interface HikeSession {
   status: 'active' | 'paused' | 'completed';
   durationSeconds: number;
   distanceMeters: number;
-  elevationGainM: number;
-  currentElevationM: number;
-  maxElevationM: number;
-  avgSpeedKmh: number;
   maxRiskLevel: RiskLevel;
   breadcrumbs: Coordinates[];
 }
