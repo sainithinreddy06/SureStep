@@ -212,3 +212,5 @@ The local checkout has full history for its fetched refs. A signature scan of 18
 The weather fallback accepted incomplete cache objects with a timestamp and warnings array. The service now validates numeric fields, percentages, nonnegative measurements, supported weather codes and model time for cached and upstream data. It regenerates warnings and condition from validated values. Synthetic cache corruption, outage, valid zero, unknown code and cancellation checks passed.
 
 GitHub main includes PR #13. The deployment and API could not be reached from this session. Earlier production HTTP findings remain historical.
+
+Session persistence repair now preserves a paused track after save failure, reports deletion failures and rejects damaged history before writes. Synthetic storage regression and isolated frontend typecheck/build passed.

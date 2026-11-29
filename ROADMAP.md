@@ -108,3 +108,5 @@
 ## 2026-11-29 phase reconciliation
 
 PR #13 merged at ac10eaf. Phase 0 remains partial pending provider ownership, a dedicated history scan and isolated accessibility checks. Phase 1 required a further weather validation fix. Phase 2 through 11 retain their exit gates above. The local phase branches contain work beyond main. See PROGRESS.md for the verification scope and publication status.
+
+Session persistence failure handling is implemented and locally tested. Session telemetry initialization and full device behavior remain Phase 1 gates.

@@ -46,24 +46,26 @@ export function getSavedSessions(): HikeSession[] {
   }
 }
 
-export function saveHikeSession(session: HikeSession): void {
-  try {
-    const existing = getSavedSessions();
-    const updated = [session, ...existing.filter(s => s.id !== session.id)];
-    localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(updated));
-  } catch (err) {
-    console.error('Failed to save session:', err);
+function readSessionsForWrite(): HikeSession[] {
+  const raw = localStorage.getItem(SESSIONS_STORAGE_KEY);
+  const sessions = raw ? JSON.parse(raw) : [];
+  if (!Array.isArray(sessions) || sessions.some(session => !session || typeof session.id !== 'string')) {
+    throw new Error('Saved sessions are unreadable');
   }
+  return sessions;
 }
 
-export function deleteHikeSession(id: string): void {
-  try {
-    const existing = getSavedSessions();
-    const updated = existing.filter(s => s.id !== id);
-    localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(updated));
-  } catch (err) {
-    console.error('Failed to delete session:', err);
-  }
+export function saveHikeSession(session: HikeSession): HikeSession[] {
+  const existing = readSessionsForWrite();
+  const updated = [session, ...existing.filter(s => s.id !== session.id)];
+  localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(updated));
+  return updated;
+}
+
+export function deleteHikeSession(id: string): HikeSession[] {
+  const updated = readSessionsForWrite().filter(s => s.id !== id);
+  localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(updated));
+  return updated;
 }
 
 export function getCustomHazards(): HazardReport[] {
