@@ -396,16 +396,12 @@ export default function App() {
       if (distDelta < 2) return prev;
 
       if (currentSession && currentSession.status === 'active') {
-        const altDelta = Math.max(0, (newPt.altitude || 0) - (lastPt.altitude || 0));
-        setCurrentSession((curr) => {
+          setCurrentSession((curr) => {
           if (!curr) return null;
           return {
             ...curr,
             distanceMeters: curr.distanceMeters + distDelta,
-            elevationGainM: curr.elevationGainM + altDelta,
-            currentElevationM: newPt.altitude || curr.currentElevationM,
-            maxElevationM: Math.max(curr.maxElevationM, newPt.altitude || 0),
-            breadcrumbs: [...curr.breadcrumbs, newPt]
+                  breadcrumbs: [...curr.breadcrumbs, newPt]
           };
         });
       }
@@ -441,10 +437,6 @@ export default function App() {
       status: 'active',
       durationSeconds: 0,
       distanceMeters: 0,
-      elevationGainM: 0,
-      currentElevationM: currentCoords.altitude ?? selectedTrail.baseElevationM,
-      maxElevationM: currentCoords.altitude ?? selectedTrail.baseElevationM,
-      avgSpeedKmh: 3.6,
       maxRiskLevel: riskAssessment?.level || 'low',
       breadcrumbs: [currentCoords]
     };

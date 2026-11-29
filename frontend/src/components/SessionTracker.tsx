@@ -1,3 +1,4 @@
+import { elevationGain } from '../services/sessionTelemetry';
 import React, { useState } from 'react';
 import { HikeSession, RiskLevel } from '../types';
 import { Play, Pause, Square, History, Download, Trash2, Mountain, Clock, Navigation, ShieldCheck, Check } from 'lucide-react';
@@ -39,6 +40,11 @@ export const SessionTracker: React.FC<SessionTrackerProps> = ({
       return `${miles.toFixed(2)} mi`;
     }
     return `${(meters / 1000).toFixed(2)} km`;
+  };
+
+  const formatElevationGain = (session: HikeSession) => {
+    const gain = elevationGain(session.breadcrumbs);
+    return gain === null ? 'Unavailable' : '+' + formatElevation(gain);
   };
 
   const formatElevation = (m: number) => {
@@ -150,7 +156,7 @@ ${pointsXml}
               Elev Gain
             </div>
             <div className="text-base font-bold font-mono text-stone-100 mt-0.5">
-              +{currentSession ? formatElevation(currentSession.elevationGainM) : '0 m'}
+              {currentSession ? formatElevationGain(currentSession) : 'Unavailable'}
             </div>
           </div>
 
@@ -249,7 +255,7 @@ ${pointsXml}
                       <span>·</span>
                       <span>{formatDuration(session.durationSeconds)}</span>
                       <span>·</span>
-                      <span>+{formatElevation(session.elevationGainM)}</span>
+                      <span>{formatElevationGain(session)}</span>
                       <span>·</span>
                       <span>Demo risk estimate: {getRiskBadge(session.maxRiskLevel)}</span>
                     </div>

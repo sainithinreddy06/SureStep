@@ -34,3 +34,9 @@ Further review found that ending a session clears the active track even when the
 ## Session persistence follow-up
 
 Session save and delete now propagate storage failures. Failed saves retain the active track in a paused state with an alert and retry action. Mutations reject unreadable existing history to avoid overwriting it. Regression tests cover read failures, corrupt history, quota failures and repeat saves. Frontend TypeScript and production build passed in the isolated checkout. Session telemetry and original branch synchronization remain open.
+
+Published session persistence fix a1066b5adb661619cbe2c88b4464cc2eca713c2b on fix/session-storage-retry. Remote branch SHA confirmed. Ten synthetic Node tests, isolated frontend TypeScript and production build passed. Git metadata remains read-only in the original checkout. Existing phase commits remain local.
+
+## Session telemetry follow-up
+
+Removed unused session speed and elevation aggregates that contained fixed speed and sample elevation fallbacks. Elevation gain now derives from breadcrumb altitude, preserves zero and negative elevations, and shows unavailable for missing altitude, mixed sources or legacy unknown provenance. Existing saved records remain readable. Eleven local Node regressions passed. Isolated frontend TypeScript and build passed after correcting the initial type edit to preserve TrailRoute fields. Device recording and pause/resume distance continuity remain open.
