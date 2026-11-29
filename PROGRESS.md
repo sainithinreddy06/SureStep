@@ -24,3 +24,9 @@ The weather changes affect frontend/src/services/weatherService.ts and frontend/
 Git metadata in the opened checkout is read-only and shell GitHub DNS failed. Keep the existing local commits intact. The existing theme changes, package files, Firebase declarations, CI draft, handoff files and agent workflows require separate review before publication. No production Firestore access, billable AI calls or deployments occurred.
 
 Next batch: integrate the verified weather change with the existing phase commits; verify the proposed theme against CSP; run ML tests with the pinned environment, then Firebase Emulator and isolated Chromium coverage.
+
+### Publication and outstanding evidence
+
+Weather fix commit 5d52883394782590b152fc3cf6332e4879641bed is published on fix/validated-weather-cache. GitHub returned that exact revision for the branch. Its six-file tree matched the local staged tree 570949c4918066057740186ca2092624399e614f built over the GitHub main baseline. PR #14 is ready for review. GitHub Actions run 46266114148 passed its Phase 1 suite, including the pinned Python environment, TypeScript checks, frontend build and isolated Chromium scenario. These results cover PR #14. The later local phase commits require their own CI run.
+
+Further review found that ending a session clears the active track even when the storage write fails, and new sessions can initialize speed and altitude from constants or sample trail data. Repair and test these paths before signing off session integrity. The direct Git push dry run failed at GitHub DNS resolution. The worktree and original branch histories are preserved.
