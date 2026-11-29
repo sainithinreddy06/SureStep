@@ -104,3 +104,7 @@
 2. **Production Firestore seed outcome unknown:** verify only with owner authorization and a backup; do not clean or alter records as part of this audit.
 3. **Vercel association mismatch:** CLI inspection and chat-linked project IDs differ; confirm intended project before production work.
 4. **Full-history secret scan outstanding:** current checkout is shallow and scanner binaries were unavailable.
+
+## 2026-11-29 phase reconciliation
+
+PR #13 merged at ac10eaf. Phase 0 remains partial pending provider ownership, a dedicated history scan and isolated accessibility checks. Phase 1 required a further weather validation fix. Phase 2 through 11 retain their exit gates above. The local phase branches contain work beyond main. See PROGRESS.md for the verification scope and publication status.

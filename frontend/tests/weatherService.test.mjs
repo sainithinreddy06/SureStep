@@ -61,6 +61,25 @@ test('weather distinguishes source time, same-location cache, and unavailable da
   });
   assert.equal(await fetchLiveWeather(0, 1, controller.signal), null);
 
+  const [key] = storage.keys();
+  for (const invalid of [
+    { validAt: weather.validAt, warnings: [] },
+    { ...weather, weatherCode: 999 },
+    { ...weather, humidity: 101 },
+    { ...weather, windSpeed: -1 },
+    { ...weather, validAt: Date.now() + 3_600_000 },
+  ]) {
+    storage.set(key, JSON.stringify(invalid));
+    assert.equal(await fetchLiveWeather(0, 0, controller.signal), null);
+  }
+  storage.set(key, JSON.stringify({ ...weather, condition: 'rain', warnings: ['unexpected'] }));
+  const restored = await fetchLiveWeather(0, 0, controller.signal);
+  assert.equal(restored.condition, 'sunny');
+  assert.deepEqual(restored.warnings, []);
+  const requests = globalThis.fetch.mock.callCount();
+  assert.equal(await fetchLiveWeather(91, 0, controller.signal), null);
+  assert.equal(globalThis.fetch.mock.callCount(), requests);
+
   globalThis.fetch.mock.mockImplementation(async () => {
     controller.abort();
     return new Response(JSON.stringify(sample));
