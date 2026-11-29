@@ -60,8 +60,8 @@ export const Header: React.FC<HeaderProps> = ({
           </span>
 
           <span className="hidden sm:block truncate">
-            <span className="block text-[15px] font-extrabold tracking-tight text-white transition-colors group-hover:text-[#A3B18A]">
-              SureStep <span className="text-[#A3B18A]">AI</span>
+            <span className="block text-[15px] font-extrabold tracking-tight text-white transition-colors group-hover:text-[var(--tg-green)]">
+              SureStep <span className="text-[var(--tg-green)]">AI</span>
             </span>
             <span className="block text-[8px] font-semibold uppercase tracking-[0.18em] text-stone-500">
               Intelligent Hiking
@@ -80,7 +80,7 @@ export const Header: React.FC<HeaderProps> = ({
           }}
           aria-current={!showLandingPage && activeTab === 'vision' ? 'page' : undefined}
           className={`min-h-11 px-2 rounded-lg whitespace-nowrap transition-colors hover:text-white flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-current ${
-            !showLandingPage && activeTab === 'vision' ? 'text-[#A3B18A] font-bold' : 'text-stone-300'
+            !showLandingPage && activeTab === 'vision' ? 'text-[var(--tg-green)] font-bold' : 'text-stone-300'
           }`}
         >
           <Eye className="w-3.5 h-3.5" />
@@ -95,7 +95,7 @@ export const Header: React.FC<HeaderProps> = ({
           }}
           aria-current={!showLandingPage && activeTab === 'map' ? 'page' : undefined}
           className={`min-h-11 px-2 rounded-lg whitespace-nowrap transition-colors hover:text-white flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-current ${
-            !showLandingPage && activeTab === 'map' ? 'text-[#A3B18A] font-bold' : 'text-stone-300'
+            !showLandingPage && activeTab === 'map' ? 'text-[var(--tg-green)] font-bold' : 'text-stone-300'
           }`}
         >
           <Map className="w-3.5 h-3.5" />
@@ -110,7 +110,7 @@ export const Header: React.FC<HeaderProps> = ({
           }}
           aria-current={!showLandingPage && activeTab === 'risk' ? 'page' : undefined}
           className={`min-h-11 px-2 rounded-lg whitespace-nowrap transition-colors hover:text-white flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-current ${
-            !showLandingPage && activeTab === 'risk' ? 'text-[#A3B18A] font-bold' : 'text-stone-300'
+            !showLandingPage && activeTab === 'risk' ? 'text-[var(--tg-green)] font-bold' : 'text-stone-300'
           }`}
         >
           <Activity className="w-3.5 h-3.5" />
@@ -142,7 +142,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onToggleFloatingWindow}
             className={`min-h-11 min-w-11 justify-center p-2 rounded-lg text-xs font-medium border transition-colors flex items-center gap-1 ${
               isFloatingWindowOpen
-                ? 'bg-[#344E41] text-white border-[#A3B18A] '
+                ? 'tg-active-control '
                 : 'bg-stone-900 text-stone-300 border-stone-800 hover:text-white'
             }`}
             title={isFloatingWindowOpen ? 'Close Floating PiP HUD' : 'Open Floating PiP HUD'}
@@ -161,7 +161,7 @@ export const Header: React.FC<HeaderProps> = ({
           title="Open Ranger AI Mountain Copilot"
           aria-label="Open Ranger AI"
         >
-          <Bot className="w-3.5 h-3.5 text-[#A3B18A]" />
+          <Bot className="w-3.5 h-3.5 text-[var(--tg-green)]" />
           <span className="whitespace-nowrap hidden sm:inline">Ranger AI</span>
         </button>
 
@@ -171,7 +171,7 @@ export const Header: React.FC<HeaderProps> = ({
           onClick={onToggleOutdoorMode}
           className={`min-h-11 min-w-11 justify-center p-2 rounded-lg text-xs font-medium border transition-colors flex items-center gap-1.5 ${
             outdoorMode
-              ? 'bg-amber-400 text-stone-950 border-amber-300  font-bold'
+              ? 'tg-active-control  font-bold'
               : 'bg-stone-900 text-stone-300 border-stone-800 hover:text-white'
           }`}
           title={outdoorMode ? 'Disable High Contrast Sunlight Mode' : 'Enable High Contrast Sunlight Mode'}

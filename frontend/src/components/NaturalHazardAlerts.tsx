@@ -95,7 +95,7 @@ export const NaturalHazardAlerts: React.FC<NaturalHazardAlertsProps> = ({
 
   if (!activeAlert) {
     return (
-      <div className="flex items-center justify-between bg-stone-950/80 border border-stone-800/80 px-3 py-1.5 rounded-xl text-xs text-stone-300">
+      <div className="flex items-center justify-between bg-stone-950 border border-stone-800/80 px-3 py-1.5 rounded-xl text-xs text-stone-300">
         <div className="flex items-center gap-2">
           <Activity className="w-3.5 h-3.5 text-emerald-400" />
           <span className="font-semibold text-stone-200">USGS earthquake monitor</span>
@@ -112,11 +112,11 @@ export const NaturalHazardAlerts: React.FC<NaturalHazardAlertsProps> = ({
     <aside
       role="alert"
       aria-live="assertive"
-      className="bg-gradient-to-r from-red-950/95 via-stone-900/95 to-amber-950/90 border-2 border-red-500 rounded-2xl p-4 shadow-2xl backdrop-blur-md text-stone-100 animate-in fade-in slide-in-from-top-2"
+      className="bg-stone-900 border-2 border-red-500 rounded-2xl p-4 text-stone-100 animate-in fade-in slide-in-from-top-2"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <div className="p-2.5 bg-red-600/30 border border-red-500 rounded-xl text-red-400 animate-pulse mt-0.5">
+          <div className="p-2.5 bg-red-600/30 border border-red-500 rounded-xl text-red-400 mt-0.5">
             <ShieldAlert className="w-6 h-6" />
           </div>
 

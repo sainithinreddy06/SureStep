@@ -44,3 +44,7 @@ Removed unused session speed and elevation aggregates that contained fixed speed
 ## UI redesign checkpoint — 2026-11-29
 
 Branch `redesign/alpine-earth-ui` contains a matte Alpine Earth landing page (`fae1fc73e18abd18c96018b01d75d5b7f24483e1`), header cleanup (`521a3c8be9f6599a5f1a61c06a6441b8db051c09`), and mobile navigation cleanup (`a8d18eee7d0339e339242d6fa326d49647dba959`). Upstream Ponytail and UI/UX Pro Max SKILL.md instructions retrieved through GitHub; local skill installation and design-search execution unverified. Static source checks confirmed the navigation handler counts were preserved and targeted blur/ping/focus-removal patterns were absent. These are not runtime tests. Theme parity (including sunlight contrast), responsive geometry, keyboard behavior, all interaction outcomes, TypeScript, build, and browser tests remain unverified. No production changes authorized or made in this batch. Next: unify semantic tokens, verify both modes, and run isolated CI/browser checks without production data or billable requests.
+
+### Shared theme and visual cleanup
+
+Corrected globally overriding sunlight tokens; added shared matte palette, removed decorative gradients and backdrop filters from the global CSS and targeted active components, kept click handlers and existing exact launch button labels used in CI. Shared navigation/landing now uses semantic accent tokens. Changes are source-reviewed only; production build, browser behavior, contrast and full theme parity remain pending. No production changes.

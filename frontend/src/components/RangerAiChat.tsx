@@ -119,8 +119,8 @@ export const RangerAiChat: React.FC<RangerAiChatProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="bg-stone-900 border border-stone-800 rounded-t-2xl sm:rounded-2xl w-full max-w-xl h-[85vh] sm:h-[620px] flex flex-col overflow-hidden shadow-2xl animate-in slide-in-from-bottom duration-200">
+    <div className="fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="bg-stone-900 border border-stone-800 rounded-t-2xl sm:rounded-2xl w-full max-w-xl h-[85vh] sm:h-[620px] flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-200">
         {/* Header */}
         <div className="p-3.5 bg-stone-950 border-b border-stone-800 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -203,7 +203,7 @@ export const RangerAiChat: React.FC<RangerAiChatProps> = ({
         </div>
 
         {/* Quick Suggestion Pills */}
-        <div className="px-3 py-2 bg-stone-950/90 border-t border-stone-800/80 flex items-center gap-1.5 overflow-x-auto text-[11px]">
+        <div className="px-3 py-2 bg-stone-950 border-t border-stone-800/80 flex items-center gap-1.5 overflow-x-auto text-[11px]">
           {QUICK_QUESTIONS.map((q, i) => (
             <button
               key={i}
@@ -236,7 +236,7 @@ export const RangerAiChat: React.FC<RangerAiChatProps> = ({
             type="submit"
             aria-label="Send question"
             disabled={!input.trim() || isLoading}
-            className="p-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white rounded-xl transition-colors shadow-md"
+            className="p-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white rounded-xl transition-colors"
           >
             <Send className="w-4 h-4" />
           </button>

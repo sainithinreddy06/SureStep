@@ -216,3 +216,7 @@ GitHub main includes PR #13. The deployment and API could not be reached from th
 Session persistence repair now preserves a paused track after save failure, reports deletion failures and rejects damaged history before writes. Synthetic storage regression and isolated frontend typecheck/build passed.
 
 Session telemetry follow-up removes fabricated initial speed and fallback elevation aggregates. Current and older tracks derive elevation gain from complete breadcrumbs with consistent source. Missing or unknown provenance displays unavailable. Eleven Node regressions and isolated frontend typecheck/build passed.
+
+## UI redesign follow-up (2026-11-29)
+
+Source review confirms a second global :root palette was overriding dark theme tokens; scoped it to the existing sunlight mode. Removed targeted decorative effects from shared CSS and active components. Runtime layout, contrast and interaction verification remain open; not a release approval.

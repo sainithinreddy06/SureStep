@@ -108,7 +108,7 @@ export const HistoricalIncidentDatabase: React.FC<HistoricalIncidentDatabaseProp
     : incidents.filter(i => i.incidentType === filterType);
 
   return (
-    <div className="bg-stone-900 border border-stone-800 rounded-2xl p-5 shadow-lg space-y-4">
+    <div className="bg-stone-900 border border-stone-800 rounded-2xl p-5 space-y-4">
       {/* Top Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-800/80 pb-3.5">
         <div className="flex items-center gap-2.5">
@@ -182,7 +182,7 @@ export const HistoricalIncidentDatabase: React.FC<HistoricalIncidentDatabaseProp
             return (
               <div
                 key={inc.id || idx}
-                className="bg-stone-950/80 border border-stone-800 hover:border-stone-700 rounded-xl p-3.5 space-y-2 text-xs transition-colors"
+                className="bg-stone-950 border border-stone-800 hover:border-stone-700 rounded-xl p-3.5 space-y-2 text-xs transition-colors"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -227,8 +227,8 @@ export const HistoricalIncidentDatabase: React.FC<HistoricalIncidentDatabaseProp
 
       {/* Modal for adding historical report */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-stone-900 border border-stone-800 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl animate-in zoom-in-95">
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+          <div className="bg-stone-900 border border-stone-800 rounded-2xl w-full max-w-lg p-5 space-y-4 animate-in zoom-in-95">
             <div className="flex items-center justify-between border-b border-stone-800 pb-3">
               <h3 className="font-bold text-sm text-stone-100 flex items-center gap-2">
                 <Database className="w-4 h-4 text-amber-400" />

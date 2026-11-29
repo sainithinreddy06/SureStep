@@ -68,7 +68,7 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({
 
   if (!weather) {
     return (
-      <div className="rounded-xl border border-stone-800 bg-stone-900/80 p-4 text-xs text-stone-400 flex items-center justify-between">
+      <div className="rounded-xl border border-stone-800 bg-stone-900 p-4 text-xs text-stone-400 flex items-center justify-between">
         <span role="status">{!hasDeviceGps ? 'Connect device GPS to load local weather' : isSimulatedOffline ? 'Weather unavailable in offline simulation' : isLoading ? 'Loading Open-Meteo weather' : 'Open-Meteo weather unavailable'}</span>
         <button
           onClick={onRefresh}
@@ -87,7 +87,7 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({
   const validTime = new Date(weather.validAt);
 
   return (
-    <div className="rounded-xl border border-stone-800 bg-stone-900/90 backdrop-blur-sm p-4 text-stone-100 shadow-sm">
+    <div className="rounded-xl border border-stone-800 bg-stone-900 p-4 text-stone-100 shadow-sm">
       {/* Top Bar */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">

@@ -37,13 +37,13 @@ export const OfflineConnectivityBanner: React.FC<OfflineConnectivityBannerProps>
     <aside
       role="alert"
       aria-live="assertive"
-      className="bg-stone-900/95 border-2 border-amber-500/70 rounded-2xl p-4 shadow-xl backdrop-blur-md text-stone-200 transition-all animate-in fade-in slide-in-from-top-2"
+      className="bg-stone-900 border-2 border-amber-500/70 rounded-2xl p-4 text-stone-200 transition-all animate-in fade-in slide-in-from-top-2"
     >
       <div className="flex items-start justify-between gap-3">
         {/* Left Icon & Heading */}
         <div className="flex items-start gap-3">
           <div className="p-2.5 bg-amber-500/20 border border-amber-500/40 rounded-xl text-amber-400 shrink-0 mt-0.5">
-            <WifiOff className="w-5 h-5 animate-pulse" />
+            <WifiOff className="w-5 h-5" />
           </div>
 
           <div className="space-y-1">

@@ -41,7 +41,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                     isActive
                       ? tab.id === 'safety'
                         ? 'text-red-400'
-                        : 'text-[#A3B18A]'
+                        : 'text-[var(--tg-green)]'
                       : 'text-stone-400 hover:text-stone-200'
                   }`}
                 />
@@ -54,7 +54,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   isActive
                     ? tab.id === 'safety'
                       ? 'text-red-400 font-bold'
-                      : 'text-[#A3B18A] font-bold'
+                      : 'text-[var(--tg-green)] font-bold'
                     : 'text-stone-400'
                 }`}
               >
