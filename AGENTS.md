@@ -19,3 +19,7 @@ The project owner requires the Ponytail skill to be located, read and applied th
 - Preserve unrelated changes. Run the narrowest relevant check first, then required tests/builds. Do not call the existing `lint` script a linter without verifying its behavior; the baseline scripts currently run TypeScript `--noEmit`.
 - Verify deployment routing independently of the Vite development proxy. The current Vercel project is configured as a Vite frontend rooted at `frontend`; production API paths were observed returning 404.
 - Keep claims in UI, README and model documentation aligned with tested behavior and clearly state limitations.
+
+## Verification and handoff
+
+Use UI/UX Pro Max for design work and verify the result against the project palettes, keyboard interaction, and responsive layouts. After each meaningful batch, update PROGRESS.md with the revision, checks, publication status, and remaining gates. Compare local commits with GitHub before declaring a branch synchronized.

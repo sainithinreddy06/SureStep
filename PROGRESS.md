@@ -1,0 +1,26 @@
+# SureStep engineering progress
+
+## 2026-11-29 batch
+
+Local ui/ux-improvements started at 4f8bf35 with five modified files, 24 untracked paths, no staged changes and no unmerged index entries. GitHub main is ac10eaf and includes PR #13. Local main is 88b34c9. Branches design/phase-6-7-alpine-earth and ui/ux-improvements point to the same commit. The four commits after af0cf85 remain in the local phase branches: ec012c3, 6951772, 0b5f24f and 4f8bf35. GitHub search returned open PR #5, whose subject overlaps merged AI/archive work. Review its diff before closing.
+
+| Phase | Status | Evidence and next gate |
+|---|---|---|
+| 0 | Partial | History signature scan and local build completed. Provider ownership, full scanner and responsive baseline remain open. |
+| 1 | Requires correction on main | Previous closeout merged. Weather cache repair and synthetic regression verified locally. Device and isolated browser checks remain open. |
+| 2 | Partial | Local rules, request limits and headers exist. Eight Node tests across Phases 1 and 2 passed. Emulator authorization, abuse controls and dependency review remain open. |
+| 3 | Partial | Local navigation and lazy routes build. GPS lifecycle, state transitions and API contracts need behavior tests. |
+| 4 | Partial | Weather source, outage and cache handling tested. Feature-wide permission, session and persistence matrix pending. |
+| 5 | Partial | Model card and boundary tests exist. Local FastAPI TestClient stalled; artifact reports scikit-learn 1.8.0, installed 1.9.1, requirements pin 1.6.1. |
+| 6 | Partial | Local tokens and design guide exist. Verify contrast, font delivery and both themes. |
+| 7 | Requires correction | Pending inline theme script conflicts with local CSP and duplicates app state. Viewport, keyboard and screen reader checks outstanding. |
+| 8 | Partial | Production entry chunk 318.42 kB, 96.08 kB gzip, on local 4f8bf35 with weather fix. LCP, INP and CLS unmeasured this batch. |
+| 9 | Partial | Same-location cached weather regression passed. Complete offline workflow and storage failure coverage pending. |
+| 10 | Partial | Existing targeted workflows and untracked CI draft. Actual lint, emulator, accessibility and security scanning gates pending. |
+| 11 | Blocked | Live page and health could not be reached. Owner confirmation needed for target Vercel project and backend/ML endpoints before production changes. |
+
+The weather changes affect frontend/src/services/weatherService.ts and frontend/tests/weatherService.test.mjs. Instructions and evidence are in AGENTS.md, AUDIT.md and ROADMAP.md. The isolated checkout passed both TypeScript checks and the frontend build without the untracked Firebase any declarations. Nine Node tests passed. The clean build excludes the initial five modified files and untracked drafts.
+
+Git metadata in the opened checkout is read-only and shell GitHub DNS failed. Keep the existing local commits intact. The existing theme changes, package files, Firebase declarations, CI draft, handoff files and agent workflows require separate review before publication. No production Firestore access, billable AI calls or deployments occurred.
+
+Next batch: integrate the verified weather change with the existing phase commits; verify the proposed theme against CSP; run ML tests with the pinned environment, then Firebase Emulator and isolated Chromium coverage.

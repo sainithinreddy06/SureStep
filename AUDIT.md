@@ -204,3 +204,11 @@ The audit did not intentionally write production data, submit a hazard, start a 
 - SOS-01 map follow-up: sample trail waypoints are labeled as unverified. Their popups omit unverified phone numbers and render stored fields as text. The map no longer presents the first sample waypoint as the nearest refuge.
 
 - Phase 1 closeout: removed simulated telemetry from the landing screen and offline banner, exposed explicit demo and device GPS entry points, removed a legacy verification-count claim in the risk breakdown, and removed successful ML scores for missing model or inputs. The terrain model remains experimental and its tree agreement is uncalibrated.
+
+## 2026-11-29 verification
+
+The local checkout has full history for its fetched refs. A signature scan of 187 distinct historical blobs identified the tracked Firebase client configuration. No values were logged. Coverage was limited to selected key and token patterns. Provider restrictions and a dedicated scanner remain outstanding.
+
+The weather fallback accepted incomplete cache objects with a timestamp and warnings array. The service now validates numeric fields, percentages, nonnegative measurements, supported weather codes and model time for cached and upstream data. It regenerates warnings and condition from validated values. Synthetic cache corruption, outage, valid zero, unknown code and cancellation checks passed.
+
+GitHub main includes PR #13. The deployment and API could not be reached from this session. Earlier production HTTP findings remain historical.
