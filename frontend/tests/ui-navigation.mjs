@@ -13,10 +13,16 @@ try {
         if (url.pathname.startsWith('/api/')) return route.fulfill({ status: 503, json: {} });
         return route.continue();
       });
-      const noOverflow = async () => assert.ok(
-        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
-        `Horizontal overflow at ${width}px`
-      );
+      const noOverflow = async (view = 'page') => {
+        const layout = await page.evaluate(() => ({
+          width: innerWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+          overflowing: [...document.querySelectorAll('main *, header *')]
+            .filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 1; })
+            .slice(0, 12).map(el => ({ tag: el.tagName, class: el.getAttribute('class')?.slice(0, 120), right: Math.round(el.getBoundingClientRect().right) }))
+        }));
+        assert.ok(layout.scrollWidth <= layout.width + 1, `Horizontal overflow at ${width}px (${view}): ${JSON.stringify(layout)}`);
+      };
       await page.goto(base);
       const demo = page.getByRole('button', { name: 'Explore Demo', exact: true });
       await demo.waitFor();
@@ -29,7 +35,7 @@ try {
         const control = nav.getByRole('button', { name });
         await control.click();
         assert.equal(await control.getAttribute('aria-current'), 'page');
-        await noOverflow();
+        await noOverflow(String(name));
       }
       const sunlight = page.getByRole('button', { name: 'Toggle outdoor sunlight mode' });
       const initial = await sunlight.getAttribute('aria-pressed');

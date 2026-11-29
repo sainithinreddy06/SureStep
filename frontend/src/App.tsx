@@ -557,7 +557,7 @@ export default function App() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 w-full max-w-7xl mx-auto p-3 sm:p-5 lg:p-6 space-y-4">
+      <main className="flex-1 min-w-0 w-full max-w-7xl mx-auto p-3 sm:p-5 lg:p-6 space-y-4">
         {/* Offline Connectivity Banner */}
         <OfflineConnectivityBanner
           isOffline={isEffectivelyOffline}
@@ -630,15 +630,16 @@ export default function App() {
           <div className="space-y-4">
             {/* Trail & GPS Selector Ribbon */}
             <div className="bg-stone-900/90 border border-stone-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="text-stone-400 font-medium">Selected Mountain Trail:</span>
+              <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+                <label htmlFor="trail-select" className="text-stone-400 font-medium">Selected Mountain Trail:</label>
                 <select
+                  id="trail-select"
                   value={selectedTrail.id}
                   onChange={(e) => {
                     const t = MOCK_TRAILS.find((x) => x.id === e.target.value);
                     if (t) handleSelectTrail(t);
                   }}
-                  className="bg-stone-950 border border-stone-800 rounded-lg px-2.5 py-1.5 font-semibold text-stone-200 focus:outline-none focus:border-emerald-500"
+                  className="w-full min-w-0 max-w-full sm:w-auto bg-stone-950 border border-stone-800 rounded-lg px-2.5 py-1.5 font-semibold text-stone-200 focus-visible:outline-2 focus-visible:outline-current"
                 >
                   {MOCK_TRAILS.map((trail) => (
                     <option key={trail.id} value={trail.id}>
@@ -648,7 +649,7 @@ export default function App() {
                 </select>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <button
                   onClick={() => {
                     if (gpsStatus === 'tracking') {
@@ -685,7 +686,7 @@ export default function App() {
 
             {/* Split View: Tactical Map + Hike Session Recorder */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <div className="lg:col-span-8">
+              <div className="min-w-0 lg:col-span-8">
                 <TacticalMap
                   currentCoords={currentCoords}
                   trail={selectedTrail}
@@ -699,7 +700,7 @@ export default function App() {
                 />
               </div>
 
-              <div className="lg:col-span-4 space-y-4">
+              <div className="min-w-0 lg:col-span-4 space-y-4">
                 {/* Active Hike Session Recorder */}
                 {sessionError && <p role="alert">{sessionError}</p>}
                 <SessionTracker

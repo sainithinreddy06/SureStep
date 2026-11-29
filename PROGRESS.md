@@ -48,3 +48,7 @@ Branch `redesign/alpine-earth-ui` contains a matte Alpine Earth landing page (`f
 ### Shared theme and visual cleanup
 
 Corrected globally overriding sunlight tokens; added shared matte palette, removed decorative gradients and backdrop filters from the global CSS and targeted active components, kept click handlers and existing exact launch button labels used in CI. Shared navigation/landing now uses semantic accent tokens. Changes are source-reviewed only; production build, browser behavior, contrast and full theme parity remain pending. No production changes.
+
+### Responsive regression follow-up
+
+GitHub Actions run 46289900474: ML checks, backend types, frontend regression/type checks and production build passed. The existing emergency-sharing browser scenario reached the new navigation smoke script, which failed at 320px during tab navigation. Addressed likely map selector/control sizing and map overlay wrapping, and added viewport/element diagnostics to the same assertion. The cause is not yet browser-confirmed; rerun required. PR #18 remains draft.

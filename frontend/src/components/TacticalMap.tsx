@@ -289,8 +289,8 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
       <div ref={mapContainerRef} className="w-full h-full" />
 
       {/* Top HUD: Compact Tactical Telemetry */}
-      <div className="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-2">
-        <div className="bg-stone-950 px-3 py-1.5 rounded-lg border border-stone-800 text-xs flex items-center gap-2.5">
+      <div className="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center gap-2 lg:right-44">
+        <div className="min-w-0 max-w-full bg-stone-950 px-3 py-1.5 rounded-lg border border-stone-800 text-xs flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <div className="flex items-center gap-1.5">
             <span className={`w-2 h-2 rounded-full ${hasDeviceGps ? 'bg-emerald-400' : 'bg-stone-500'}`} />
             <span className="font-semibold text-stone-100">
@@ -318,7 +318,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
       </div>
 
       {/* Floating Tactical Controls (Right) */}
-      <div className="absolute top-3 right-3 z-20 flex flex-col gap-2">
+      <div className="absolute top-32 right-3 z-20 flex flex-col gap-2 sm:top-20 lg:top-3">
         {/* Style Switcher: Topo / Satellite / Standard */}
         <div className="flex bg-stone-950 rounded-lg border border-stone-800 p-0.5">
           <button
@@ -372,7 +372,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
 
       {/* Bottom Status Bar: Legend & Quick Safe Refuge */}
       <div className="absolute bottom-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-        <div className="pointer-events-auto bg-stone-950 px-3 py-1.5 rounded-lg border border-stone-800 text-[11px] text-stone-400 flex items-center gap-3">
+        <div className="pointer-events-auto max-w-full bg-stone-950 px-3 py-1.5 rounded-lg border border-stone-800 text-[11px] text-stone-400 flex flex-wrap items-center gap-2">
           <span className="flex items-center gap-1.5 text-stone-300">
             <span className="w-2.5 h-0.5 bg-amber-500 rounded" />
             <span>Trail</span>
