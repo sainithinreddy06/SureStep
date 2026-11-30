@@ -27,8 +27,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F4EF] text-[#252923] selection:bg-[#A3B18A] selection:text-[#252923]">
-      <header className="border-b border-[#D8DDD2] bg-[#FFFFFF]">
+    <div className="min-h-screen flex flex-col bg-[var(--tg-bg)] text-[var(--tg-text)] ">
+      <header className="border-b border-[var(--tg-border)] bg-[var(--tg-surface)]">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-4 sm:px-8">
           <img src={surestepLogo} alt="" className="h-10 w-10 object-contain" />
           <span className="text-xl font-bold tracking-tight">SureStep</span>
@@ -37,36 +37,36 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-12 sm:px-8 md:py-20">
         <section aria-labelledby="landing-title" className="max-w-3xl">
-          <p className="mb-3 text-sm font-semibold text-[#344E41]">Trail information and exploration</p>
-          <h1 id="landing-title" className="text-4xl font-bold leading-tight tracking-tight text-[#252923] sm:text-5xl">
+          <p className="mb-3 text-sm font-semibold text-[var(--tg-green)]">Trail information and exploration</p>
+          <h1 id="landing-title" className="text-4xl font-bold leading-tight tracking-tight text-[var(--tg-text)] sm:text-5xl">
             Explore the trail.<br />Plan your hike.
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#526052]">
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[var(--tg-text-secondary)]">
             SureStep includes experimental trail photo analysis, USGS earthquake reports, GPS tracking, and a community incident archive.
           </p>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#526052]">
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--tg-text-secondary)]">
             Demo data is simulated. Experimental analysis cannot establish trail or personal safety. SureStep is not an emergency service.
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <button type="button" onClick={onLaunchHUD} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#344E41] px-5 py-3 font-semibold text-[#FFFFFF] hover:bg-[#293F34] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#344E41]">
-              <Eye aria-hidden="true" className="h-5 w-5" /> Explore demo
+            <button type="button" onClick={onLaunchHUD} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg tg-primary-action px-5 py-3 font-semibold  focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--tg-green)]">
+              <Eye aria-hidden="true" className="h-5 w-5" /> Explore Demo
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </button>
-            <button type="button" onClick={onUseDeviceGps} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-[#526052] bg-[#FFFFFF] px-5 py-3 font-semibold text-[#344E41] hover:bg-[#E9ECE3] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#344E41]">
-              <Map aria-hidden="true" className="h-5 w-5" /> Use device GPS
+            <button type="button" onClick={onUseDeviceGps} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-[var(--tg-text-secondary)] bg-[var(--tg-surface)] px-5 py-3 font-semibold text-[var(--tg-green)] hover:bg-[var(--tg-surface-3)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--tg-green)]">
+              <Map aria-hidden="true" className="h-5 w-5" /> Use Device GPS
             </button>
           </div>
         </section>
 
-        <section aria-labelledby="features-title" className="mt-12 border-t border-[#D8DDD2] pt-8 md:mt-16">
-          <h2 id="features-title" className="mb-5 text-2xl font-bold text-[#252923]">Explore the features</h2>
+        <section aria-labelledby="features-title" className="mt-12 border-t border-[var(--tg-border)] pt-8 md:mt-16">
+          <h2 id="features-title" className="mb-5 text-2xl font-bold text-[var(--tg-text)]">Explore the features</h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {features.map(({ title, description, label, icon: Icon, action }) => (
-              <button key={title} type="button" onClick={action} className="flex min-w-0 flex-col items-start gap-3 rounded-lg border border-[#D8DDD2] bg-[#FFFFFF] p-5 text-left hover:border-[#344E41] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#344E41]">
-                <Icon aria-hidden="true" className="h-6 w-6 text-[#344E41]" />
-                <span className="text-base font-bold text-[#252923]">{title}</span>
-                <span className="text-sm leading-relaxed text-[#526052]">{description}</span>
-                <span className="mt-auto inline-flex items-center gap-2 pt-2 text-sm font-semibold text-[#344E41]">
+              <button key={title} type="button" onClick={action} className="flex min-w-0 flex-col items-start gap-3 rounded-lg border border-[var(--tg-border)] bg-[var(--tg-surface)] p-5 text-left hover:border-[var(--tg-green)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--tg-green)]">
+                <Icon aria-hidden="true" className="h-6 w-6 text-[var(--tg-green)]" />
+                <span className="text-base font-bold text-[var(--tg-text)]">{title}</span>
+                <span className="text-sm leading-relaxed text-[var(--tg-text-secondary)]">{description}</span>
+                <span className="mt-auto inline-flex items-center gap-2 pt-2 text-sm font-semibold text-[var(--tg-green)]">
                   {label}<ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
                 </span>
               </button>
@@ -75,7 +75,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </section>
       </main>
 
-      <footer className="border-t border-[#D8DDD2] px-4 py-6 text-center text-sm text-[#526052]">
+      <footer className="border-t border-[var(--tg-border)] px-4 py-6 text-center text-sm text-[var(--tg-text-secondary)]">
         SureStep · Experimental trail information
       </footer>
     </div>

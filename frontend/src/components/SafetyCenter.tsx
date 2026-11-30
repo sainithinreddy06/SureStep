@@ -91,10 +91,10 @@ Map: https://maps.google.com/?q=${currentCoords.latitude.toFixed(6)},${currentCo
   return (
     <div className="space-y-6">
       {/* Deliberate SOS Action Box */}
-      <div className="bg-gradient-to-b from-red-950/40 to-stone-900 border-2 border-red-600/70 rounded-2xl p-5 shadow-xl">
+      <div className="bg-stone-900 border-2 border-red-600/70 rounded-2xl p-5">
         <div className="flex items-center gap-3 mb-2">
           <div className="p-2.5 bg-red-600/20 border border-red-500/40 rounded-xl text-red-400">
-            <AlertOctagon className="w-6 h-6 animate-pulse" />
+            <AlertOctagon className="w-6 h-6" />
           </div>
           <div>
             <h2 className="text-base font-bold text-red-200 uppercase tracking-wide">
@@ -139,7 +139,7 @@ Map: https://maps.google.com/?q=${currentCoords.latitude.toFixed(6)},${currentCo
       </div>
 
       {/* GPS Coordinate Card */}
-      <div className="rounded-xl border border-stone-800 bg-stone-900/90 p-4">
+      <div className="rounded-xl border border-stone-800 bg-stone-900 p-4">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <MapPin className="w-4 h-4 text-emerald-400" />
@@ -156,7 +156,7 @@ Map: https://maps.google.com/?q=${currentCoords.latitude.toFixed(6)},${currentCo
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-          <div className="bg-stone-950/70 p-3 rounded-lg border border-stone-800/80">
+          <div className="bg-stone-950 p-3 rounded-lg border border-stone-800/80">
             <div className="text-stone-400 text-[11px] mb-1">Decimal Degrees (WGS84)</div>
             <div className="font-mono text-sm font-bold text-stone-100 tabular-nums">
               {coordString}
@@ -164,7 +164,7 @@ Map: https://maps.google.com/?q=${currentCoords.latitude.toFixed(6)},${currentCo
             <div className="text-[10px] text-stone-500 mt-1">Standard for search engines & mobile maps</div>
           </div>
 
-          <div className="bg-stone-950/70 p-3 rounded-lg border border-stone-800/80">
+          <div className="bg-stone-950 p-3 rounded-lg border border-stone-800/80">
             <div className="text-stone-400 text-[11px] mb-1">Degrees, Minutes, Seconds (DMS)</div>
             <div className="font-mono text-xs font-bold text-stone-100">
               {latDms} / {lngDms}
@@ -190,7 +190,7 @@ Map: https://maps.google.com/?q=${currentCoords.latitude.toFixed(6)},${currentCo
       </div>
 
       {/* Nearby Safe Locations & Ranger Stations */}
-      <div className="rounded-xl border border-stone-800 bg-stone-900/90 p-4">
+      <div className="rounded-xl border border-stone-800 bg-stone-900 p-4">
         <div className="flex items-center gap-2 mb-3">
           <Shield className="w-4 h-4 text-sky-400" />
           <h3 className="font-bold text-sm text-stone-100">Selected trail reference points</h3>
@@ -224,7 +224,7 @@ Map: https://maps.google.com/?q=${currentCoords.latitude.toFixed(6)},${currentCo
       </div>
 
       {/* Emergency First Aid & Triage Guidelines */}
-      <div className="rounded-xl border border-stone-800 bg-stone-900/90 p-4">
+      <div className="rounded-xl border border-stone-800 bg-stone-900 p-4">
         <div className="flex items-center gap-2 mb-3">
           <HeartPulse className="w-4 h-4 text-rose-400" />
           <h3 className="font-bold text-sm text-stone-100">Essential Backcountry Triage</h3>

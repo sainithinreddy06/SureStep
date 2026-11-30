@@ -112,3 +112,7 @@ PR #13 merged at ac10eaf. Phase 0 remains partial pending provider ownership, a 
 Session persistence failure handling is implemented and locally tested. Session telemetry initialization and full device behavior remain Phase 1 gates.
 
 Session elevation provenance and initialization repairs are locally verified. Physical-device checks and pause/resume distance continuity remain open before Phase 1 sign-off.
+
+## UI redesign checkpoint (2026-11-29)
+
+Phase 6/7 in progress on `redesign/alpine-earth-ui`: landing, navigation and shared visual effect cleanup implemented; semantic theme mapping and all browser/CI exit gates remain pending. Preserve Phase 1 limitations and isolated test requirements.

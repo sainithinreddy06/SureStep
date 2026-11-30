@@ -284,15 +284,15 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
   };
 
   return (
-    <div className="relative w-full h-[520px] lg:h-[620px] bg-stone-950 rounded-2xl overflow-hidden border border-stone-800 shadow-2xl select-none">
+    <div className="relative w-full h-[520px] lg:h-[620px] bg-stone-950 rounded-2xl overflow-hidden border border-stone-800 select-none">
       {/* Map DOM */}
       <div ref={mapContainerRef} className="w-full h-full" />
 
       {/* Top HUD: Compact Tactical Telemetry */}
-      <div className="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-2">
-        <div className="bg-stone-950/90 backdrop-blur-md px-3 py-1.5 rounded-lg border border-stone-800 text-xs flex items-center gap-2.5 shadow-md">
+      <div className="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center gap-2 lg:right-44">
+        <div className="min-w-0 max-w-full bg-stone-950 px-3 py-1.5 rounded-lg border border-stone-800 text-xs flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <div className="flex items-center gap-1.5">
-            <span className={`w-2 h-2 rounded-full ${hasDeviceGps ? 'bg-emerald-400 animate-pulse' : 'bg-stone-500'}`} />
+            <span className={`w-2 h-2 rounded-full ${hasDeviceGps ? 'bg-emerald-400' : 'bg-stone-500'}`} />
             <span className="font-semibold text-stone-100">
               {hasDeviceGps ? 'Device GPS' : 'Demo position'} · {currentCoords.latitude.toFixed(4)}°, {currentCoords.longitude.toFixed(4)}°
             </span>
@@ -310,7 +310,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
         </div>
 
         {isOffline && (
-          <div className="bg-amber-950/90 backdrop-blur-md px-2.5 py-1.5 rounded-lg border border-amber-600/70 text-xs text-amber-300 flex items-center gap-1.5 shadow-md font-medium">
+          <div className="bg-amber-950 px-2.5 py-1.5 rounded-lg border border-amber-600/70 text-xs text-amber-300 flex items-center gap-1.5 font-medium">
             <WifiOff className="w-3.5 h-3.5" />
             <span>Offline Map Mode</span>
           </div>
@@ -318,9 +318,9 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
       </div>
 
       {/* Floating Tactical Controls (Right) */}
-      <div className="absolute top-3 right-3 z-20 flex flex-col gap-2">
+      <div className="absolute top-32 right-3 z-20 flex flex-col gap-2 sm:top-20 lg:top-3">
         {/* Style Switcher: Topo / Satellite / Standard */}
-        <div className="flex bg-stone-950/90 backdrop-blur-md rounded-lg border border-stone-800 p-0.5 shadow-md">
+        <div className="flex bg-stone-950 rounded-lg border border-stone-800 p-0.5">
           <button
             onClick={() => setMapStyle('topo')}
             className={`px-2 py-1 text-[11px] font-semibold rounded transition-colors ${
@@ -350,10 +350,10 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
         {/* Recenter */}
         <button
           onClick={handleRecenter}
-          className={`p-2.5 rounded-lg border shadow-md backdrop-blur-md transition-colors self-end ${
+          className={`p-2.5 rounded-lg border transition-colors self-end ${
             followUser
               ? 'bg-emerald-600 text-white border-emerald-500'
-              : 'bg-stone-950/90 text-stone-200 border-stone-800 hover:bg-stone-800'
+              : 'bg-stone-950 text-stone-200 border-stone-800 hover:bg-stone-800'
           }`}
           title="Recenter on hiker location"
         >
@@ -363,7 +363,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
         {/* Quick Log Hazard */}
         <button
           onClick={onOpenReportModal}
-          className="p-2.5 bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold rounded-lg border border-amber-400 shadow-lg transition-colors flex items-center justify-center self-end"
+          className="p-2.5 bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold rounded-lg border border-amber-400 transition-colors flex items-center justify-center self-end"
           title="Add a local hazard note"
         >
           <Plus className="w-4 h-4" />
@@ -372,7 +372,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
 
       {/* Bottom Status Bar: Legend & Quick Safe Refuge */}
       <div className="absolute bottom-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-        <div className="pointer-events-auto bg-stone-950/85 backdrop-blur-md px-3 py-1.5 rounded-lg border border-stone-800 text-[11px] text-stone-400 flex items-center gap-3">
+        <div className="pointer-events-auto max-w-full bg-stone-950 px-3 py-1.5 rounded-lg border border-stone-800 text-[11px] text-stone-400 flex flex-wrap items-center gap-2">
           <span className="flex items-center gap-1.5 text-stone-300">
             <span className="w-2.5 h-0.5 bg-amber-500 rounded" />
             <span>Trail</span>
@@ -392,7 +392,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
         </div>
 
         {safePoints[0] && (
-          <div className="pointer-events-auto bg-stone-950/90 backdrop-blur-md px-3 py-1.5 rounded-lg border border-sky-800/60 text-[11px] text-sky-200 flex items-center gap-2">
+          <div className="pointer-events-auto bg-stone-950 px-3 py-1.5 rounded-lg border border-sky-800/60 text-[11px] text-sky-200 flex items-center gap-2">
             <Shield className="w-3.5 h-3.5 text-sky-400" />
             <span>Example waypoint: <strong>{safePoints[0].name}</strong></span>
           </div>

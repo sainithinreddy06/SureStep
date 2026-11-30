@@ -56,8 +56,8 @@ export const HazardReportingModal: React.FC<HazardReportingModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-stone-900 border border-stone-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+    <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+      <div className="bg-stone-900 border border-stone-800 rounded-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="p-4 border-b border-stone-800 flex items-center justify-between bg-stone-950/60">
           <div className="flex items-center gap-2">
@@ -83,7 +83,7 @@ export const HazardReportingModal: React.FC<HazardReportingModalProps> = ({
           )}
 
           {/* Location stamp */}
-          <div className="p-2.5 bg-stone-950/70 border border-stone-800 rounded-lg flex items-center justify-between">
+          <div className="p-2.5 bg-stone-950 border border-stone-800 rounded-lg flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-stone-400">
               <MapPin className="w-3.5 h-3.5 text-emerald-400" />
               <span>Device GPS</span>
@@ -121,7 +121,7 @@ export const HazardReportingModal: React.FC<HazardReportingModalProps> = ({
                 onClick={() => setSeverity('moderate')}
                 className={`py-2 px-2.5 rounded-lg border font-medium text-xs transition-colors ${
                   severity === 'moderate'
-                    ? 'bg-amber-950/70 border-amber-500 text-amber-300'
+                    ? 'bg-amber-950 border-amber-500 text-amber-300'
                     : 'bg-stone-950 border-stone-800 text-stone-400'
                 }`}
               >
@@ -190,7 +190,7 @@ export const HazardReportingModal: React.FC<HazardReportingModalProps> = ({
             <button
               type="submit"
               disabled={!currentCoords}
-              className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg transition-colors shadow-md flex items-center justify-center gap-1.5"
+              className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg transition-colors flex items-center justify-center gap-1.5"
             >
               <Check className="w-4 h-4" />
               Save on This Device
