@@ -43,7 +43,7 @@ This file is the per-phase status record required by `AGENTS.md`. `PROGRESS.md` 
 
 ### Pending
 
-- Review and merge the pull request from `refactor/project-audit-cleanup`.
+- Review and merge pull request [#20](https://github.com/sainithinreddy06/SureStep/pull/20) from `refactor/project-audit-cleanup`.
 - Configure and verify a production backend/ML deployment and same-origin `/api/*` routing.
 - Implement authenticated/moderated incident reporting, modal keyboard/focus behavior, real test coverage reporting, and model reproducibility/evaluation work.
 
@@ -60,3 +60,4 @@ This file is the per-phase status record required by `AGENTS.md`. `PROGRESS.md` 
 - Responsive Chromium navigation, theme, units, dialog and overflow checks passed at 320, 390, 768, 1024, 1440 and 1920 px.
 - Deployed frontend pages/navigation were inspected; `/api/health`, `/api/ml/health` and `/api/natural-hazards` returned Vercel 404 pages.
 - No production deployment, database write, credential use, paid model call or fabricated result was performed.
+- Published commit `379c91a` to `origin/refactor/project-audit-cleanup` and opened pull request [#20](https://github.com/sainithinreddy06/SureStep/pull/20) against `main`.
