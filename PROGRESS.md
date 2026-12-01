@@ -2,7 +2,7 @@
 
 ## 2026-12-01 permanent development guardrails
 
-Added `DEVELOPMENT_PROGRESS.md` as the required per-phase completed/pending/blocked/verified record and expanded `AGENTS.md` with the owner's permanent workflow, data-truthfulness, safety, testing and pull-request requirements. Ponytail instructions were loaded. UI/UX Pro Max CLI 2.15.0 was installed globally for Codex, its generated instructions were loaded, and its local Python search returned a SureStep design-system recommendation without writing product files. This batch changes documentation only; it does not resolve the existing runtime, production-data, device or deployment gates below.
+Added `DEVELOPMENT_PROGRESS.md` as the required per-phase completed/pending/blocked/verified record and expanded `AGENTS.md` with the owner's permanent workflow, data-truthfulness, safety, testing and pull-request requirements. Ponytail instructions were loaded. UI/UX Pro Max CLI 2.15.0 was installed globally for Codex, its generated instructions were loaded, and its local Python search returned a SureStep design-system recommendation without writing product files. The documentation is published in pull request [#19](https://github.com/sainithinreddy06/SureStep/pull/19); review and merge remain pending. This batch changes documentation only; it does not resolve the existing runtime, production-data, device or deployment gates below.
 
 ## 2026-11-29 batch
 
