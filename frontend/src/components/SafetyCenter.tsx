@@ -169,7 +169,7 @@ Map: https://maps.google.com/?q=${currentCoords.latitude.toFixed(6)},${currentCo
             <div className="font-mono text-xs font-bold text-stone-100">
               {latDms} / {lngDms}
             </div>
-            <div className="text-[10px] text-stone-500 mt-1">Aviation & Mountain Rescue VHF radio standard</div>
+            <div className="text-[10px] text-stone-500 mt-1">Alternative coordinate format; verify before sharing</div>
           </div>
         </div>
 
@@ -213,9 +213,6 @@ Map: https://maps.google.com/?q=${currentCoords.latitude.toFixed(6)},${currentCo
                 <div className="text-stone-400 mt-1">
                   Amenities: {point.amenities.join(', ')}
                 </div>
-                {point.operatingHours && (
-                  <div className="text-[11px] text-stone-500 mt-0.5">Hours: {point.operatingHours}</div>
-                )}
               </div>
 
             </div>
@@ -223,35 +220,15 @@ Map: https://maps.google.com/?q=${currentCoords.latitude.toFixed(6)},${currentCo
         </div>
       </div>
 
-      {/* Emergency First Aid & Triage Guidelines */}
       <div className="rounded-xl border border-stone-800 bg-stone-900 p-4">
         <div className="flex items-center gap-2 mb-3">
           <HeartPulse className="w-4 h-4 text-rose-400" />
-          <h3 className="font-bold text-sm text-stone-100">Essential Backcountry Triage</h3>
+          <h3 className="font-bold text-sm text-stone-100">Emergency information</h3>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
-          <div className="p-3 bg-stone-950/60 rounded-lg border border-stone-800">
-            <strong className="text-stone-200 block mb-1">Hypothermia</strong>
-            <p className="text-stone-400 leading-relaxed text-[11px]">
-              Insulate from ground immediately. Replace wet layers with dry wool/fleece. Add windproof shell. Warm sweet fluids if conscious. Do not rub frostbitten skin.
-            </p>
-          </div>
-
-          <div className="p-3 bg-stone-950/60 rounded-lg border border-stone-800">
-            <strong className="text-stone-200 block mb-1">Severe Bleeding & Sprains</strong>
-            <p className="text-stone-400 leading-relaxed text-[11px]">
-              Apply direct continuous pressure with clean gauze. Elevate injury above heart. For joint sprains, immobilize using trekking pole and ace bandage.
-            </p>
-          </div>
-
-          <div className="p-3 bg-stone-950/60 rounded-lg border border-stone-800">
-            <strong className="text-stone-200 block mb-1">Lightning Protocol (30/30)</strong>
-            <p className="text-stone-400 leading-relaxed text-[11px]">
-              If thunder occurs within 30 seconds of flash, descend immediately below ridge. Avoid isolated tall trees. Crouch on sleeping pad with feet together.
-            </p>
-          </div>
-        </div>
+        <p className="rounded-lg border border-stone-800 bg-stone-950/60 p-3 text-xs leading-relaxed text-stone-300">
+          SureStep does not provide medical or rescue instructions. Contact local emergency services when possible and follow guidance from trained responders.
+          Carry offline, region-appropriate first-aid and emergency information from an authoritative source.
+        </p>
       </div>
     </div>
   );

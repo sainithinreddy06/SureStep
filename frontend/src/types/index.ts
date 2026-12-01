@@ -63,10 +63,8 @@ export interface RiskFactor {
 export interface RiskAssessment {
   overallScore: number; // 0 to 100
   level: RiskLevel;
-  confidence: number; // 0 to 100
-  confidencePenalties: string[];
+  limitations: string[];
   factors: RiskFactor[];
-  primaryRecommendation: string;
   cooldownActive: boolean;
   timestamp: number;
 }
@@ -91,7 +89,6 @@ export interface HazardReport {
   description: string;
   coordinates: Coordinates;
   reportedAt: number;
-  verifiedCount: number;
   distanceFromUserMeters?: number;
 }
 
@@ -108,9 +105,7 @@ export interface SafeLocation {
   type: SafeLocationType;
   coordinates: Coordinates;
   distanceFromUserMeters?: number;
-  emergencyContact?: string;
   amenities: string[];
-  operatingHours?: string;
 }
 
 export interface TrailRoute {
@@ -139,21 +134,4 @@ export interface HikeSession {
   distanceMeters: number;
   maxRiskLevel: RiskLevel;
   breadcrumbs: Coordinates[];
-}
-
-export interface EmergencyContact {
-  id: string;
-  name: string;
-  phone: string;
-  relationship: string;
-}
-
-export interface GroundVisionResult {
-  status: 'assessed' | 'unable_to_assess';
-  hazardScore?: number;
-  detectedIssues: string[];
-  confidence: number;
-  advice: string;
-  timestamp: number;
-  imageUrl?: string;
 }

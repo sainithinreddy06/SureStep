@@ -71,7 +71,7 @@ export const RiskEngineCard: React.FC<RiskEngineCardProps> = ({ assessment, comp
               </span>
             </div>
             <div className="text-xs text-stone-400 flex items-center gap-2 mt-0.5">
-              <span>Heuristic confidence: <strong className="text-stone-200 font-mono">{assessment.confidence}%</strong></span>
+              <span>Unvalidated demo formula</span>
               {assessment.cooldownActive && (
                 <>
                   <span aria-hidden="true">·</span>
@@ -94,10 +94,9 @@ export const RiskEngineCard: React.FC<RiskEngineCardProps> = ({ assessment, comp
       </div>
 
 
-      {/* Confidence Penalties if any */}
-      {assessment.confidencePenalties.length > 0 && (
+      {assessment.limitations.length > 0 && (
         <div className="mt-2 text-[11px] text-amber-400/90 flex flex-wrap gap-x-3 gap-y-1">
-          {assessment.confidencePenalties.map((pen, i) => (
+          {assessment.limitations.map((pen, i) => (
             <span key={i} className="flex items-center gap-1">
               <span className="w-1 h-1 rounded-full bg-amber-400" />
               {pen}

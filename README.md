@@ -1,8 +1,8 @@
 # SureStep
 
-> AI-powered terrain intelligence and backcountry safety platform for smarter and safer hiking.
+> Experimental hiking-information demo with explicit live, saved, demo and unavailable states.
 
-SureStep is an intelligent hiking and backcountry safety platform that combines **terrain analysis, machine learning, computer vision, weather awareness, geological hazard monitoring, navigation, session tracking, and an AI Ranger Copilot** into a unified application.
+SureStep combines a labeled terrain-risk demo, descriptive photo analysis, weather-model data, USGS earthquake reports, navigation, local session tracking, and a general-question AI assistant. It is not an emergency service and does not establish that a route or walking surface is safe.
 
 The platform is designed to provide hikers with contextual information about terrain conditions and potential hazards while supporting safer route planning and outdoor decision-making.
 
@@ -18,7 +18,6 @@ The system provides:
 
 - Risk score from 0–100
 - Risk level
-- Model confidence
 - Primary risk factors
 - Random Forest model prediction
 - Terrain-aware risk analysis
@@ -71,7 +70,7 @@ Current functionality includes:
 - Hazard alerts
 - Event severity
 - Distance information
-- Historical incidents
+- Local, unverified hazard notes
 - Alert dismissal
 - Audio alert support
 
@@ -142,21 +141,13 @@ It can provide contextual assistance related to:
 - Route information
 - Outdoor safety
 
-The architecture allows terrain-risk predictions, weather information, and environmental data to be incorporated into AI-assisted responses.
+Ranger AI receives the question and recent chat text only. Device location and weather context are not sent automatically.
 
 ---
 
-### Historical Incident Database
+### Community Incident Archive
 
-SureStep maintains historical incident information to provide additional context around mountain and outdoor safety.
-
-Historical information can be used alongside:
-
-- Current terrain conditions
-- Geological activity
-- Weather conditions
-- Hiking sessions
-- Reported hazards
+The public archive is disabled until authentication, moderation, privacy, retention, and abuse controls exist. Checked-in Firestore rules deny all client access. Local hazard notes remain stored only on the user’s device.
 
 ---
 
@@ -180,7 +171,7 @@ The Sunlight Active interface is applied across the application, including:
 - Navigation
 - Tactical Map
 - Vision controls
-- YOLO results
+- Photo feature results
 - Weather
 - Natural hazard alerts
 - Ranger AI
@@ -209,15 +200,19 @@ The camera and video preview remain dark to preserve visibility of the captured 
              │                  │                  │
              │                  │                  │
              │                  ▼                  ▼
-             │             AI / APIs          ML Models
-             │                                YOLO + RF
+             │             AI / APIs          Demo ML model
+             │                                Synthetic RF
              │
              └───────────────────────────────────────
                             │
                             ▼
                    User Safety Interface
 
+```
+
 
 ## SureStep camera behavior
 
 Ground Vision requests rear-camera access when the user opens the camera. Capturing or uploading a supported photo sends it to the backend for descriptive analysis.
+
+The current public Vercel deployment serves the frontend but was observed returning 404 for `/api/*`. See `AUDIT.md`, `ROADMAP.md`, and `API_INVENTORY.md` for verified status and blockers.

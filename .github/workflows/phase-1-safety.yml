@@ -1,4 +1,4 @@
-name: Phase 1 safety regressions
+name: SureStep verification
 on:
   pull_request:
     branches: [main]
@@ -17,7 +17,7 @@ jobs:
           node-version: '26'
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
       - name: Check missing model and inputs
         working-directory: ml-service
         run: |
@@ -30,7 +30,7 @@ jobs:
           npm run lint
       - name: Run regression tests, type check and build
         run: |
-          node --test tests/phase1-data-integrity.test.mjs frontend/tests/weatherService.test.mjs
+          node --test tests/phase1-data-integrity.test.mjs tests/session-storage.test.mjs tests/session-telemetry.test.mjs frontend/tests/weatherService.test.mjs
           cd frontend
           npm ci
           npm run lint

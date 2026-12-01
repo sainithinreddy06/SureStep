@@ -71,6 +71,8 @@ function getHaversineDistance(c1: Coordinates, c2: Coordinates): number {
   return R * c;
 }
 
+const riskRank = { low: 0, moderate: 1, high: 2, critical: 3 } as const;
+
 export default function App() {
   const [settings, setSettings] = useState(getUserSettings);
   // CAMERA FIRST: 'vision' is the primary default screen!
@@ -97,7 +99,7 @@ export default function App() {
   // Trail Simulation State (indoor / testing fallback)
   const [simulationIndex, setSimulationIndex] = useState<number>(0);
   const [isSimulating, setIsSimulating] = useState<boolean>(true);
-  const simulationTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const simulationTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Breadcrumbs & Session
   const [breadcrumbs, setBreadcrumbs] = useState<Coordinates[]>([]);
@@ -317,9 +319,7 @@ export default function App() {
         setGpsStatus('tracking');
         setGpsDeniedAlert(false);
 
-        if (currentSession && currentSession.status === 'active') {
-          handleNewLocationPoint(coords);
-        }
+        handleNewLocationPoint(coords);
       },
       (err) => {
         console.warn('Geolocation error:', err);
@@ -371,7 +371,7 @@ export default function App() {
 
       return nextIdx;
     });
-  }, [selectedTrail, currentSession]);
+  }, [selectedTrail]);
 
   useEffect(() => {
     if (isSimulating && gpsStatus === 'simulating' && currentSession?.status === 'active') {
@@ -388,31 +388,33 @@ export default function App() {
   }, [isSimulating, gpsStatus, currentSession?.status, stepSimulation]);
 
   // Record Location Breadcrumbs
-  const handleNewLocationPoint = (newPt: Coordinates) => {
+  const handleNewLocationPoint = useCallback((newPt: Coordinates) => {
     setBreadcrumbs((prev) => {
       if (prev.length === 0) return [newPt];
       const lastPt = prev[prev.length - 1];
       const distDelta = getHaversineDistance(lastPt, newPt);
       if (distDelta < 2) return prev;
 
-      if (currentSession && currentSession.status === 'active') {
-          setCurrentSession((curr) => {
-          if (!curr) return null;
+      setCurrentSession((curr) => {
+          if (!curr || curr.status !== 'active') return curr;
           return {
             ...curr,
             distanceMeters: curr.distanceMeters + distDelta,
-                  breadcrumbs: [...curr.breadcrumbs, newPt]
+            breadcrumbs: [...curr.breadcrumbs, newPt]
           };
-        });
-      }
+      });
 
       return [...prev, newPt];
     });
-  };
+  }, []);
+
+  useEffect(() => () => {
+    if (watchIdRef.current !== null) navigator.geolocation.clearWatch(watchIdRef.current);
+  }, []);
 
   // Session Duration Timer
   useEffect(() => {
-    let timer: NodeJS.Timeout;
+    let timer: ReturnType<typeof setInterval> | undefined;
     if (currentSession && currentSession.status === 'active') {
       timer = setInterval(() => {
         setCurrentSession((curr) => {
@@ -424,8 +426,18 @@ export default function App() {
         });
       }, 1000);
     }
-    return () => clearInterval(timer);
+    return () => {
+      if (timer) clearInterval(timer);
+    };
   }, [currentSession?.status]);
+
+  useEffect(() => {
+    if (!riskAssessment) return;
+    setCurrentSession((session) => {
+      if (!session || session.status !== 'active' || riskRank[riskAssessment.level] <= riskRank[session.maxRiskLevel]) return session;
+      return { ...session, maxRiskLevel: riskAssessment.level };
+    });
+  }, [riskAssessment]);
 
   // Session Control Handlers
   const handleStartSession = () => {
@@ -462,7 +474,7 @@ export default function App() {
       ...currentSession,
       endTime: Date.now(),
       status: 'completed',
-      maxRiskLevel: riskAssessment?.level || currentSession.maxRiskLevel
+      maxRiskLevel: currentSession.maxRiskLevel
     };
     try {
       setSavedSessions(saveHikeSession(completedSession));
@@ -777,13 +789,7 @@ export default function App() {
             />
 
             {/* Persistent Firestore Historical Incidents Archive */}
-            <HistoricalIncidentDatabase
-              key={selectedTrail.id}
-              hasDeviceGps={Boolean(gpsCoords)}
-              trailId={selectedTrail.id}
-              trailName={selectedTrail.name}
-              currentCoords={currentCoords}
-            />
+            <HistoricalIncidentDatabase trailName={selectedTrail.name} />
           </div>
         )}
 
@@ -843,8 +849,6 @@ export default function App() {
       <RangerAiChat
         isOpen={isChatOpen}
         onClose={() => setIsChatOpen(false)}
-        currentCoords={gpsCoords}
-        weatherSummary={recentWeather ? `Open-Meteo model: ${recentWeather.condition}, ${recentWeather.temperature}°C, ${recentWeather.windSpeed}km/h winds` : undefined}
       />
     </div>
   );

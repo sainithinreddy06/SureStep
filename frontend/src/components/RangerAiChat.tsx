@@ -1,18 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  MessageSquare,
   Send,
   X,
   Bot,
   User,
-  Sparkles,
   RefreshCw,
   Copy,
   Check,
-  ShieldAlert,
-  ArrowRight
 } from 'lucide-react';
-import { Coordinates } from '../types';
 
 interface ChatMessage {
   id: string;
@@ -24,8 +19,6 @@ interface ChatMessage {
 interface RangerAiChatProps {
   isOpen: boolean;
   onClose: () => void;
-  currentCoords: Coordinates | null;
-  weatherSummary?: string;
 }
 
 const QUICK_QUESTIONS = [
@@ -36,9 +29,7 @@ const QUICK_QUESTIONS = [
 
 export const RangerAiChat: React.FC<RangerAiChatProps> = ({
   isOpen,
-  onClose,
-  currentCoords,
-  weatherSummary
+  onClose
 }) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [sendError, setSendError] = useState(false);
@@ -77,11 +68,6 @@ export const RangerAiChat: React.FC<RangerAiChatProps> = ({
         body: JSON.stringify({
           message: text,
           history: messages.slice(-6).map(m => ({ role: m.role, text: m.text })),
-          context: {
-            coords: currentCoords ? `${currentCoords.latitude.toFixed(4)}°, ${currentCoords.longitude.toFixed(4)}°` : undefined,
-            elevation: currentCoords?.altitude == null ? undefined : `${Math.round(currentCoords.altitude)} m`,
-            weather: weatherSummary
-          }
         })
       });
 
@@ -132,7 +118,7 @@ export const RangerAiChat: React.FC<RangerAiChatProps> = ({
                 <h3 className="font-bold text-sm text-stone-100">Ranger AI Copilot</h3>
               </div>
               <div className="text-[11px] text-stone-400">
-                Experimental AI for general hiking questions
+                Experimental AI · no device location is shared
               </div>
             </div>
           </div>
@@ -230,6 +216,7 @@ export const RangerAiChat: React.FC<RangerAiChatProps> = ({
             onChange={e => setInput(e.target.value)}
             placeholder="Ask a general hiking question"
             aria-label="Ask Ranger AI"
+            maxLength={1000}
             className="flex-1 bg-stone-900 border border-stone-800 rounded-xl px-3.5 py-2.5 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-emerald-500"
           />
           <button

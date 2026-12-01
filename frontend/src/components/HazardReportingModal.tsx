@@ -43,8 +43,7 @@ export const HazardReportingModal: React.FC<HazardReportingModalProps> = ({
         altitude: currentCoords.altitude,
         accuracy: currentCoords.accuracy
       },
-      reportedAt: Date.now(),
-      verifiedCount: 0
+      reportedAt: Date.now()
     };
 
     try {

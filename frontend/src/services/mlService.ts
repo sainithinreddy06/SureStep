@@ -13,7 +13,6 @@ export interface TerrainRiskInput {
 export interface TerrainRiskPrediction {
   risk_score: number;
   risk_level: 'LOW' | 'MODERATE' | 'HIGH' | 'CRITICAL';
-  confidence: number;
   top_factors: string[];
   model: string;
   model_version: string;

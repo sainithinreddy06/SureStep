@@ -1,5 +1,67 @@
 # TerraGuard AI (SureStep) — Phase 0 Audit Snapshot
 
+> Current Phase 01 update — 2026-12-01
+>
+> Branch: `refactor/project-audit-cleanup` from `origin/main` (`f7efd591`). The older snapshot remains below for history. This update is an engineering audit, not a safety certification or production approval.
+
+## Current audit outcome
+
+### Must fix
+
+| Severity | Confidence | Finding and evidence | Resolution/status |
+|---|---|---|---|
+| Critical | Confirmed | Checked-in Firestore rules allowed unauthenticated reads and writes; the browser submitted precise GPS and free text directly. | Client archive integration/config removed; rules changed to deny-all. Production rules remain unverified until an authorized deployment. |
+| Critical | Confirmed | The live Vercel site returned 404 for `/api/health`, `/api/ml/health`, and `/api/natural-hazards`; AI, ML and USGS features cannot work there. | UI retains explicit unavailable states. Production backend/serverless routing is blocked on deployment ownership/configuration. |
+| High | Confirmed | Ranger automatically sent precise coordinates, elevation and weather context to Gemini without a specific location-sharing action. | Location/weather context removed; client and server now enforce a 1,000-character message limit. |
+| High | Confirmed | Heuristic and synthetic-model values were labeled as confidence/tree-agreement percentages despite no calibration evidence. | Numeric confidence fields and UI removed; limitations and “unvalidated demo formula” are shown instead. |
+| High | Confirmed | Device GPS recording used a stale React closure, so a session started after GPS connection could fail to record later positions; the geolocation watcher also survived unmount. | Recording now uses functional state and the watcher is cleared on unmount. Peak risk no longer gets overwritten by only the final value. |
+| High | Confirmed | npm baseline reported 7 high frontend and 1 high + 1 moderate backend advisories. | Removed unused Firebase/motion dependencies and applied compatible updates; both npm audits report zero known vulnerabilities. |
+
+### Should fix
+
+| Severity | Confidence | Finding and evidence | Resolution/status |
+|---|---|---|---|
+| Medium | Confirmed | The risk engine asserted surface, corridor and walking-condition facts not present in its inputs, and generated unused foot-placement recommendations. | Copy now describes demo weighting/input limitations; recommendation generator removed. Broader model validation remains pending. |
+| Medium | Confirmed | Safety Center contained unsourced medical/rescue instructions and called DMS a rescue-radio standard. | Replaced with a non-medical emergency disclaimer and neutral coordinate wording. |
+| Medium | Confirmed | Leaflet disabled attribution for OpenStreetMap, OpenTopoMap and Esri. | Attribution enabled per selected tile provider; offline copy no longer claims an offline map. |
+| Medium | Confirmed | The ML CORS configuration combined wildcard origins with credentials even though the browser uses the Express proxy. | CORS middleware removed from FastAPI. |
+| Medium | Confirmed | Five CI workflows only ran on obsolete historical branch names and duplicated installs/scripts. | Removed them; the maintained PR workflow now runs all four Node regression files and Python 3.12. |
+| Medium | Confirmed | `App.tsx` is an 850-line orchestration component and modal focus/Escape behavior is inconsistent. | Documented for a behavior-preserving component split and accessibility phase; not rewritten during cleanup. |
+| Medium | Suspected | The tracked joblib artifact was produced with scikit-learn 1.8.0 while the declared/runtime environments observed other versions. Cross-version loading warns and may be unreliable. | Retrain/export in the pinned runtime and add artifact metadata/hash before any production use. No safety validation is claimed. |
+
+### Nice to have
+
+| Severity | Confidence | Finding and evidence | Resolution/status |
+|---|---|---|---|
+| Low | Confirmed | Unused YOLO client/weights, animation component, emergency-contact fallback, types and about 6 MB of unused imagery remained tracked. | Removed after whole-tree reference checks; binary/history recovery remains available through Git. |
+| Low | Confirmed | The initial JS bundle was 961.96 kB minified / 283.60 kB gzip. | Firebase removal reduced it to 490.60 kB / 144.20 kB; route-level splitting remains optional. |
+| Low | Confirmed | The Vite config used `__dirname`, producing a native config-loader warning. | Unused alias removed; warning eliminated. |
+
+## Baseline and post-cleanup verification
+
+| Check | Before cleanup | After cleanup |
+|---|---|---|
+| Frontend TypeScript | Pass, 3.30 s | Pass |
+| Backend TypeScript | Pass, 4.19 s | Pass |
+| Production build | Pass, 5.94 s total; 961.96 kB JS / 283.60 kB gzip | Pass; 489.90 kB JS / 143.51 kB gzip |
+| Node regression tests | 7/7 pass | 7/7 pass after archive/privacy assertions were updated |
+| ML unit tests | 3/3 pass with local version warnings | 3/3 pass; version warning remains an environment/artifact blocker |
+| npm audit | Frontend 7 high; backend 1 high + 1 moderate | 0 frontend; 0 backend |
+| Test coverage | No instrumentation/percentage configured | Unavailable; do not infer coverage from passing tests |
+
+## Feature decisions
+
+- **Retain:** explicitly labeled demo trail/map flow, device GPS opt-in, on-device hazard notes, hike sessions/GPX, Open-Meteo provenance states, USGS unavailable behavior, descriptive photo features, emergency-message preparation.
+- **Improve:** production API routing, GPS/session tests, modal keyboard/focus behavior, model artifact reproducibility, rate limiting/authentication, schema validation, Open-Meteo attribution, component boundaries, real coverage reporting.
+- **Remove/disable:** public Firestore archive/submission, fake confidence percentages, automatic Ranger location context, unsourced medical directions, dead YOLO/animation/assets, obsolete branch-only CI.
+- **Introduce:** authenticated/moderated incident service, explicit consent/retention policy for any location sharing, backend deployment health checks, calibrated evaluation dataset/model card, end-to-end deployment smoke test, accessibility regression checks.
+
+## Review verdict
+
+**Not production-ready.** The repository is materially safer and leaner, but the live API is absent, deployed Firestore rules are not verified, the synthetic model is not safety-validated, provider abuse controls are incomplete, and device/hardware behavior has not been tested on real hardware.
+
+---
+
 - **Date:** 2026-11-27
 - **Repository:** `sainithinreddy06/SureStep`
 - **Working branch / baseline:** `v0/phase-0-audit` at `97b8b12` (`Set Render Python version`; shallow checkout)

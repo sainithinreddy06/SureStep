@@ -4,7 +4,6 @@ from typing import Literal
 import joblib
 import numpy as np
 from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -14,14 +13,6 @@ app = FastAPI(
     title='SureStep ML Service',
     description='Terrain and backcountry risk prediction service for SureStep.',
     version='1.0.0',
-)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=['*'],
-    allow_credentials=True,
-    allow_methods=['*'],
-    allow_headers=['*'],
 )
 
 artifact = joblib.load(MODEL_PATH) if MODEL_PATH.exists() else None
@@ -61,7 +52,6 @@ class RiskRequest(BaseModel):
 class RiskResponse(BaseModel):
     risk_score: int
     risk_level: Literal['LOW', 'MODERATE', 'HIGH', 'CRITICAL']
-    confidence: int
     top_factors: list[str]
     model: str
     model_version: str
@@ -134,17 +124,12 @@ def predict_risk(payload: RiskRequest):
 
     features = build_features(payload)
     prediction = float(model.predict(features)[0])
-    tree_predictions = np.array([tree.predict(features)[0] for tree in model.estimators_])
-    if not np.isfinite(prediction) or not np.all(np.isfinite(tree_predictions)):
+    if not np.isfinite(prediction):
         raise HTTPException(status_code=503, detail='Terrain model unavailable')
     score = clamp(prediction, 0, 100)
-    uncertainty = float(np.std(tree_predictions))
-    confidence = int(round(clamp(96 - uncertainty * 2.5, 65, 96)))
-
     return RiskResponse(
         risk_score=round(score),
         risk_level=get_level(score),
-        confidence=confidence,
         top_factors=get_factors(payload),
         model='Random Forest',
         model_version='TG-RISK-1.0',

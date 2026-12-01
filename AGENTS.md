@@ -22,6 +22,9 @@
 - Treat camera, terrain, risk and Ranger AI behavior as experimental and non-authoritative. Camera observations must never be represented as guaranteed-safe walking or foot-placement instructions, and no physical-safety guarantee may be made without independently validated evidence.
 - Use synthetic data and isolated providers/Firebase Emulator for tests. Do not query or modify production Firestore records as part of routine testing. The deployed incident archive must be treated as potentially containing old sample data until an owner-approved review.
 - Never print, commit or copy credentials. Keep AI/API credentials server-side; do not make billable model calls without explicit approval.
+- Keep the community incident archive disabled until authentication, moderation, retention, abuse controls and privacy review are implemented. The repository Firestore rules must remain deny-all unless a tested replacement is approved.
+- Do not add numeric “confidence”, “safety” or “tree agreement” percentages unless they are defined, calibrated and validated for the displayed claim.
+- Ranger AI must not receive precise device location by default. Any future location sharing requires an explicit, informed user action and documented retention/provider behavior.
 - Obtain explicit approval before destructive data migrations, paid services, production configuration changes or production deployments.
 - Prefer free and open-source technologies where they satisfy the requirement. Verify a public API's current documentation, license, provenance, availability and failure semantics before adopting it; a catalog listing is not validation.
 
