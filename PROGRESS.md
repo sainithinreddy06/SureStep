@@ -1,5 +1,9 @@
 # SureStep engineering progress
 
+## 2026-12-01 permanent development guardrails
+
+Added `DEVELOPMENT_PROGRESS.md` as the required per-phase completed/pending/blocked/verified record and expanded `AGENTS.md` with the owner's permanent workflow, data-truthfulness, safety, testing and pull-request requirements. Ponytail instructions were loaded. UI/UX Pro Max CLI 2.15.0 was installed globally for Codex, its generated instructions were loaded, and its local Python search returned a SureStep design-system recommendation without writing product files. This batch changes documentation only; it does not resolve the existing runtime, production-data, device or deployment gates below.
+
 ## 2026-11-29 batch
 
 Local ui/ux-improvements started at 4f8bf35 with five modified files, 24 untracked paths, no staged changes and no unmerged index entries. GitHub main is ac10eaf and includes PR #13. Local main is 88b34c9. Branches design/phase-6-7-alpine-earth and ui/ux-improvements point to the same commit. The four commits after af0cf85 remain in the local phase branches: ec012c3, 6951772, 0b5f24f and 4f8bf35. GitHub search returned open PR #5, whose subject overlaps merged AI/archive work. Review its diff before closing.
