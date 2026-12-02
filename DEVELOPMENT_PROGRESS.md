@@ -2,6 +2,40 @@
 
 This file is the per-phase status record required by `AGENTS.md`. `PROGRESS.md` preserves the earlier engineering history.
 
+## 2026-12-02 — Phase 02 backend, database and security foundation
+
+### Completed
+
+- Replaced the Express monolith with a small versioned router plus focused configuration, middleware, provider, AI, ML and Firestore repository modules.
+- Added structured responses/errors, strict validation, endpoint-specific payload limits, rate limiting, request/upstream timeouts, cancellation and controlled provider retries.
+- Added Firebase ID-token verification, token-derived per-user authorization, private session/report endpoints, retention timestamps and resource/account deletion.
+- Added authenticated Express-to-FastAPI requests, restricted CORS, Helmet headers, production HTTPS checks and sanitized structured logs.
+- Removed the UI's custom earthquake “alert” and severity derivation; migrated active frontend API clients to `/api/v1` structured responses.
+- Added `API_CONTRACTS.md`, `THREAT_MODEL.md`, `SECURITY_CHECKLIST.md` and expanded the API inventory and CI security checks.
+
+### Pending
+
+- Review and merge pull request [#21](https://github.com/sainithinreddy06/SureStep/pull/21) from `feat/backend-security-foundation` into `main`.
+- Run Firebase Emulator integration tests for persistence and cross-user denial; configure and verify Firestore TTL for `expiresAt`.
+- Configure a shared rate-limit store for multi-instance hosting and verify final origin/proxy/HTTPS settings in an isolated deployment.
+- Complete provider privacy/retention review, full-history secret scan, production routing smoke tests and physical-device camera/location checks.
+
+### Blocked
+
+- Production deployment/routing, Firebase IAM/rules inspection, TTL configuration, credentials and provider configuration require owner access and explicit approval.
+- No billable Gemini call, production Firestore read/write/delete, production configuration change or deployment was authorized or performed.
+- The synthetic ML artifact remains unvalidated for real-world safety decisions and is explicitly labeled demo-only.
+
+### Verified
+
+- Backend TypeScript strict check, 10 backend tests and production TypeScript build pass.
+- Five ML tests pass, including missing/wrong/unconfigured server token cases. The local environment warns that the serialized model was produced by a different scikit-learn version; model reproducibility remains open.
+- Frontend TypeScript check and production build pass after client migration; generated JS is 487.00 kB (142.81 kB gzip).
+- Backend npm audit reports zero known vulnerabilities after updating the affected transitive `ws` package.
+- Public `GET /api/v1/health` and `GET /api/v1/status` both return 404 on the current Vercel deployment; source availability is not represented as deployed.
+- Pull request verification completed successfully in [GitHub Actions run 46876446190](https://github.com/sainithinreddy06/SureStep/actions/runs/46876446190).
+- Revision and publication status: implementation commit `506f284` is pushed on `feat/backend-security-foundation`; pull request [#21](https://github.com/sainithinreddy06/SureStep/pull/21) is open, mergeable and targets `main`. Nothing was deployed or merged in Phase 02.
+
 ## 2026-12-01 — Permanent development guardrails
 
 ### Completed
@@ -43,7 +77,6 @@ This file is the per-phase status record required by `AGENTS.md`. `PROGRESS.md` 
 
 ### Pending
 
-- Review and merge pull request [#20](https://github.com/sainithinreddy06/SureStep/pull/20) from `refactor/project-audit-cleanup`.
 - Configure and verify a production backend/ML deployment and same-origin `/api/*` routing.
 - Implement authenticated/moderated incident reporting, modal keyboard/focus behavior, real test coverage reporting, and model reproducibility/evaluation work.
 
@@ -61,3 +94,4 @@ This file is the per-phase status record required by `AGENTS.md`. `PROGRESS.md` 
 - Deployed frontend pages/navigation were inspected; `/api/health`, `/api/ml/health` and `/api/natural-hazards` returned Vercel 404 pages.
 - No production deployment, database write, credential use, paid model call or fabricated result was performed.
 - Published commit `379c91a` to `origin/refactor/project-audit-cleanup` and opened pull request [#20](https://github.com/sainithinreddy06/SureStep/pull/20) against `main`.
+- Pull request #20 subsequently merged to `main` at `6741f01`; Phase 02 was rebased on that merged revision.

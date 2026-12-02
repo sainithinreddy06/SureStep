@@ -1,9 +1,11 @@
+import hmac
+import os
 from pathlib import Path
 from typing import Literal
 
 import joblib
 import numpy as np
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -17,6 +19,7 @@ app = FastAPI(
 
 artifact = joblib.load(MODEL_PATH) if MODEL_PATH.exists() else None
 model = artifact.get('model') if isinstance(artifact, dict) else artifact
+ML_SERVICE_TOKEN = os.getenv('ML_SERVICE_TOKEN')
 
 FEATURES = [
     'elevation',
@@ -55,6 +58,14 @@ class RiskResponse(BaseModel):
     top_factors: list[str]
     model: str
     model_version: str
+
+
+def require_internal_token(authorization: str | None = Header(default=None)):
+    if not ML_SERVICE_TOKEN:
+        raise HTTPException(status_code=503, detail='ML service authentication is not configured')
+    expected = f'Bearer {ML_SERVICE_TOKEN}'
+    if authorization is None or not hmac.compare_digest(authorization, expected):
+        raise HTTPException(status_code=401, detail='Invalid service token')
 
 
 def clamp(value: float, low: float, high: float) -> float:
@@ -105,7 +116,12 @@ def get_factors(payload: RiskRequest):
     return factors[:4]
 
 
-@app.get('/health')
+@app.get('/live')
+def live():
+    return {'status': 'ok'}
+
+
+@app.get('/health', dependencies=[Depends(require_internal_token)])
 def health():
     if model is None:
         raise HTTPException(status_code=503, detail='Terrain model unavailable')
@@ -117,7 +133,7 @@ def health():
     }
 
 
-@app.post('/predict-risk', response_model=RiskResponse)
+@app.post('/predict-risk', response_model=RiskResponse, dependencies=[Depends(require_internal_token)])
 def predict_risk(payload: RiskRequest):
     if model is None:
         raise HTTPException(status_code=503, detail='Terrain model unavailable')

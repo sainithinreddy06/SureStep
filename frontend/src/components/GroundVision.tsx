@@ -81,14 +81,15 @@ export const GroundVision: React.FC<GroundVisionProps> = ({ currentCoords, hasDe
     setIsAnalyzing(true);
 
     try {
-      const response = await fetch('/api/analyze-terrain-image', {
+      const response = await fetch('/api/v1/vision/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ imageBase64: dataUrl }),
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
       });
       if (!response.ok) throw new Error('Analysis unavailable');
-      const result = await response.json();
+      const payload = await response.json();
+      const result = payload?.data;
       if (!Array.isArray(result?.features) || !result.features.every((feature: unknown) => typeof feature === 'string' && feature.trim())) {
         throw new Error('Invalid analysis response');
       }

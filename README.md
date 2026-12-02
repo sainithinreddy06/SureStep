@@ -216,3 +216,11 @@ The camera and video preview remain dark to preserve visibility of the captured 
 Ground Vision requests rear-camera access when the user opens the camera. Capturing or uploading a supported photo sends it to the backend for descriptive analysis.
 
 The current public Vercel deployment serves the frontend but was observed returning 404 for `/api/*`. See `AUDIT.md`, `ROADMAP.md`, and `API_INVENTORY.md` for verified status and blockers.
+
+## Backend security foundation
+
+The source API is versioned under `/api/v1`. Copy `backend/.env.example` and `ml-service/.env.example` to local untracked environment files, generate one long random `ML_SERVICE_TOKEN` for both services, and keep Firebase/Gemini credentials only in approved server-side secret stores. Private session and report routes require a Firebase ID token and remain unavailable when Firebase Admin is not configured.
+
+From PowerShell, run backend verification with `cd backend; npm ci; npm run lint; npm test; npm run build`. Run ML verification with `cd ml-service; python -m unittest test_phase1`. The checked-in Firestore browser rules intentionally deny all access; do not loosen them to make the private server API work.
+
+See `API_CONTRACTS.md`, `THREAT_MODEL.md` and `SECURITY_CHECKLIST.md` for limits, error semantics, remaining deployment gates and privacy constraints. Source implementation is not evidence that production routing, TTL, credentials or Firebase IAM are configured.

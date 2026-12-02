@@ -61,7 +61,7 @@ export const RangerAiChat: React.FC<RangerAiChatProps> = ({
     setSendError(false);
 
     try {
-      const response = await fetch('/api/ranger-chat', {
+      const response = await fetch('/api/v1/ranger/messages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(20000),
@@ -72,8 +72,9 @@ export const RangerAiChat: React.FC<RangerAiChatProps> = ({
       });
 
       if (!response.ok) throw new Error('Ranger chat request failed');
-      const data = await response.json();
-      if (data?.isFallback || typeof data?.reply !== 'string' || !data.reply.trim()) {
+      const payload = await response.json();
+      const data = payload?.data;
+      if (typeof data?.reply !== 'string' || !data.reply.trim()) {
         throw new Error('Ranger AI is unavailable');
       }
 

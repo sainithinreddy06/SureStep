@@ -1,5 +1,17 @@
 # TerraGuard AI (SureStep) — Phase 0 Audit Snapshot
 
+## Phase 02 backend/security follow-up — 2026-12-02
+
+- **SEC-01 — Addressed in source; deployment unverified.** Express now uses `/api/v1`, strict Zod schemas, 64 KiB normal JSON and bounded vision input, two rate-limit tiers, exact-origin CORS, Helmet, structured errors, request IDs, upstream validation, timeouts, cancellation and safe GET retries. Negative-path tests cover malformed/oversized/unauthorized/unavailable/timeout cases.
+- **AUTH-01 — Addressed in source; Firebase integration test pending.** Private session/report/account routes verify Firebase ID tokens with revocation checking and derive Firestore ownership only from the token UID. Browser Firestore rules remain deny-all. No production Firebase data or rules were accessed or changed.
+- **S2S-01 — Addressed in source; hosting control pending.** Express and FastAPI share a server-only bearer secret; FastAPI compares it in constant time and fails closed when it is missing. Production ML URLs must use HTTPS. Managed identity or mTLS remains preferred where supported.
+- **PRIV-01 — Partially addressed.** SureStep does not persist camera frames, Ranger accepts no location, private records have configurable retention timestamps, and user/resource deletion endpoints exist. Firestore TTL, provider retention review, consent copy and production deletion verification remain blocked on owner-approved infrastructure.
+- **DATA-03 — Addressed.** The UI no longer turns local magnitude/distance thresholds into a claimed earthquake alert or severity. It displays USGS-reported events as an earthquake monitor and keeps local trail conditions unknown.
+- **DEP-01 — Still confirmed and blocked.** Source clients now use `/api/v1`; read-only checks on 2026-12-02 found both public `/api/v1/health` and `/api/v1/status` returning 404. The Vercel project was not reconfigured or deployed. Same-origin production API routing still requires owner approval and an isolated smoke test.
+- **Dependency audit:** adding Firebase Admin exposed a high-severity transitive `ws` advisory; the lockfile was updated to the patched release. The final backend npm audit reports zero known vulnerabilities.
+
+New evidence is documented in `API_CONTRACTS.md`, `THREAT_MODEL.md` and `SECURITY_CHECKLIST.md`. These source changes are not a production-security sign-off.
+
 > Current Phase 01 update — 2026-12-01
 >
 > Branch: `refactor/project-audit-cleanup` from `origin/main` (`f7efd591`). The older snapshot remains below for history. This update is an engineering audit, not a safety certification or production approval.
