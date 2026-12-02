@@ -19,7 +19,7 @@ export interface TerrainRiskPrediction {
 }
 
 export async function predictTerrainRisk(input: TerrainRiskInput): Promise<TerrainRiskPrediction> {
-  const response = await fetch('/api/ml/predict-risk', {
+  const response = await fetch('/api/v1/risk/predict', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
@@ -30,5 +30,7 @@ export async function predictTerrainRisk(input: TerrainRiskInput): Promise<Terra
     throw new Error(error?.message || error?.error || 'ML prediction failed');
   }
 
-  return response.json();
+  const payload = await response.json();
+  if (!payload?.success || !payload.data) throw new Error('Invalid ML service response');
+  return payload.data;
 }

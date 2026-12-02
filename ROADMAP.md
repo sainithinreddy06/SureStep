@@ -2,7 +2,7 @@
 
 ## Phase 01 status — 2026-12-01
 
-Phase 01 cleanup is implemented on `refactor/project-audit-cleanup`. Exit is pending PR review and the external blockers below.
+Phase 01 cleanup was merged to `main` through pull request #20 at `6741f01`. Release approval remains pending the external blockers below.
 
 1. **Security and truthfulness (implemented):** remove client Firestore access, deny rules by default, remove fabricated confidence percentages and automatic Ranger location context, retire dead assets/dependencies, consolidate CI, and preserve explicit demo/unavailable states.
 2. **Deployment recovery (critical, blocked):** choose and configure an owner-approved backend/ML deployment, route `/api/*` from the public origin, provide server-side secrets, and add health/smoke monitoring. Never substitute mocked production responses.
@@ -54,9 +54,10 @@ Phase 01 cleanup is implemented on `refactor/project-audit-cleanup`. Exit is pen
 
 ### Phase 2 — Security and privacy
 
-- Replace permissive Firestore rules with tested least-privilege policies and a documented identity/moderation model.
-- Add request/response schemas, coordinate/numeric/history limits, endpoint-specific body/image limits, rate/quota controls, safe errors, restricted CORS and deployed security headers.
-- Review XSS sinks, prompt injection, uploads, secrets/history, sensitive logging, location retention/deletion and dependency advisories.
+- **Source implementation complete on `feat/backend-security-foundation`; release gates remain open.** Browser Firestore rules remain deny-all while private server endpoints verify Firebase tokens and derive ownership from the verified UID.
+- Added versioned request/response contracts, coordinate/numeric/history limits, endpoint-specific body/image limits, rate/quota controls, safe errors, restricted CORS, security headers, timeout/cancellation and controlled GET retries.
+- Added authenticated server-to-server ML calls, privacy-limited Ranger/Vision behavior, retention timestamps, resource/account deletion, a threat model and negative-path tests.
+- Remaining: Firebase Emulator repository tests, shared distributed rate limiting, TTL configuration, provider/privacy review, full-history secret scan and isolated deployment verification.
 - **Approval gate:** no production data migration, deletion, paid-service usage or production configuration change without explicit approval.
 - **Exit:** isolated adversarial and access-control tests pass; secret scan covers full Git history; privacy and threat model are documented.
 

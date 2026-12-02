@@ -1,6 +1,29 @@
 # SureStep API inventory
 
-Status verified on 2026-12-01. “Available in source” does not mean deployed.
+Status updated on 2026-12-02. “Available in source” does not mean deployed.
+
+## Phase 02 canonical API
+
+The versioned interfaces below supersede the legacy `/api/*` source paths in the historical table. Clients now use `/api/v1`; the public Vercel deployment has not been changed or verified to route these endpoints.
+
+| Interface | Authentication | Provider/storage | Failure behavior |
+|---|---|---|---|
+| `GET /api/v1/health` | Public | Express process | Structured liveness only |
+| `GET /api/v1/status` | Public | Express, ML, Firebase configuration | Explicit degraded/unavailable states |
+| `GET /api/v1/environment/weather` | Public, rate-limited | Open-Meteo | Validated response or explicit provider error |
+| `GET /api/v1/environment/elevation` | Public, rate-limited | Open-Meteo/Copernicus GLO-90 | Validated response or explicit provider error |
+| `GET /api/v1/environment/earthquakes` | Public, rate-limited | USGS all-day GeoJSON | Reported events only; no invented alert/severity |
+| `POST /api/v1/risk/predict` | Public, rate-limited | Authenticated internal FastAPI | Strict inputs; synthetic demo provenance; no safety validation claim |
+| `POST /api/v1/vision/analyze` | Public, rate-limited | Gemini | Bounded allow-listed image; visible features only; not stored by SureStep |
+| `POST /api/v1/ranger/messages` | Public, rate-limited | Gemini | Bounded text/history; no location input; unavailable on failure |
+| `GET /api/v1/auth/me` | Firebase token | Firebase Auth | Verified identity only |
+| `/api/v1/sessions` | Firebase token | Per-user Firestore subcollection | Token-derived ownership; retention and deletion controls |
+| `/api/v1/hazard-reports` | Firebase token | Private per-user Firestore subcollection | Not public, moderated or verified; token-derived ownership |
+| `DELETE /api/v1/account/data` | Firebase token | Firestore | Deletes current user's server-side SureStep tree |
+
+See `API_CONTRACTS.md` for payloads, limits, envelopes and error codes.
+
+## Historical pre-Phase-02 paths
 
 | Interface | Direction | Data/provenance | Failure behavior | Deployment status |
 |---|---|---|---|---|
