@@ -1,5 +1,11 @@
 # TerraGuard AI (SureStep) — Phase 0 Audit Snapshot
 
+## Phase 01 completion recheck — 2026-12-02
+
+Phase 01 pull request #20 is merged at `6741f01`, its required documents and cleanup changes are present, and the exact merged revision passes the Phase 01 type, build, regression and responsive-browser checks. A newly published high-severity `ws` denial-of-service advisory made the original backend dependency result stale; the merged Phase 02 lockfile now uses patched `ws` 8.23.1 and restores a zero-known-vulnerability backend audit.
+
+This confirms completion of the requested repository audit and cleanup, not production readiness. Public API routing still returns 404, deployed Firestore rules remain owner-unverified, physical-device checks were unavailable, and the synthetic ML artifact remains unvalidated with a known runtime-version warning.
+
 ## Phase 02 backend/security follow-up — 2026-12-02
 
 - **SEC-01 — Addressed in source; deployment unverified.** Express now uses `/api/v1`, strict Zod schemas, 64 KiB normal JSON and bounded vision input, two rate-limit tiers, exact-origin CORS, Helmet, structured errors, request IDs, upstream validation, timeouts, cancellation and safe GET retries. Negative-path tests cover malformed/oversized/unauthorized/unavailable/timeout cases.
