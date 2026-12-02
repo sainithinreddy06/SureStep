@@ -127,10 +127,12 @@ export const HazardsList: React.FC<HazardsListProps> = ({
                     <span className="text-[11px] text-stone-400 capitalize">
                       {hazard.type.replace('_', ' ')}
                     </span>
-                    <span className="text-stone-500" aria-hidden="true">·</span>
-                    <span className="text-[11px] text-stone-500">
-                      {new Date(hazard.reportedAt).toLocaleDateString()}
-                    </span>
+                    {!exampleHazards.includes(hazard) && (
+                      <>
+                        <span className="text-stone-500" aria-hidden="true">·</span>
+                        <span className="text-[11px] text-stone-500">{new Date(hazard.reportedAt).toLocaleDateString()}</span>
+                      </>
+                    )}
                   </div>
                   <h4 className="font-bold text-sm text-stone-100">{hazard.title}</h4>
                 </div>

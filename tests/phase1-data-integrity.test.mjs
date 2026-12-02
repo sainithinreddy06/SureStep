@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
@@ -53,35 +53,21 @@ test('provider failures and malformed outputs never turn into successful advice'
   assert.equal((await unexpected('/api/analyze-terrain-image', image)).status, 503);
 });
 
-test('valid responses retain descriptive features and supplied Ranger information', async () => {
+test('valid responses retain descriptive features without sending device context', async () => {
   const call = api(async request => {
     if (request.config.responseMimeType) return { text: '{"features":["Rock","Rock","Snow"]}' };
-    assert.match(request.config.systemInstruction, /Device coordinates: Unavailable/);
-    assert.match(request.config.systemInstruction, /Device elevation: Unavailable/);
-    assert.match(request.config.systemInstruction, /Weather model: Unavailable/);
+    assert.match(request.config.systemInstruction, /client does not send device location/);
+    assert.doesNotMatch(JSON.stringify(request.contents), /coordinates|elevation|weather/i);
     return { text: '  Check the trail map before leaving.  ' };
   });
   assert.deepEqual((await call('/api/analyze-terrain-image', image)).body, { features: ['Rock', 'Snow'] });
   assert.deepEqual((await call('/api/ranger-chat', rangerMessage)).body, { reply: 'Check the trail map before leaving.' });
 });
 
-test('archive reads are read-only and manual writes require acknowledgement', async () => {
-  let read = async () => ({ empty: true, docs: [] });
-  let write = async () => ({ id: 'acknowledged' });
-  let writes = 0;
-  const functions = runInNewContext(source('../frontend/src/services/firebase.ts') + '\n({ getHistoricalIncidents, logHistoricalIncident })', {
-    initializeApp: () => ({}), firebaseConfig: {}, getFirestore: () => ({}), collection: () => ({}),
-    getDocsFromServer: () => read(),
-    addDoc: (...args) => { writes++; return write(...args); },
-  });
-  assert.equal((await functions.getHistoricalIncidents('trail')).length, 0);
-  read = async () => ({ docs: [{ id: 'existing', data: () => ({ trailId: 'trail' }) }, { id: 'other', data: () => ({ trailId: 'other' }) }] });
-  assert.equal((await functions.getHistoricalIncidents('trail'))[0].id, 'existing');
-  read = async () => { throw new Error('offline'); };
-  await assert.rejects(() => functions.getHistoricalIncidents('trail'), /offline/);
-  assert.equal(writes, 0);
-  assert.equal(await functions.logHistoricalIncident({ title: 'Synthetic report' }), 'acknowledged');
-  write = async () => { throw new Error('write rejected'); };
-  await assert.rejects(() => functions.logHistoricalIncident({ title: 'Synthetic report' }), /write rejected/);
-  assert.equal(writes, 2);
+test('community archive client is removed and checked-in Firestore rules deny all access', () => {
+  assert.equal(existsSync(new URL('../frontend/src/services/firebase.ts', import.meta.url)), false);
+  const rules = readFileSync(new URL('../frontend/firestore.rules', import.meta.url), 'utf8');
+  assert.match(rules, /match \/\{document=\*\*\}/);
+  assert.match(rules, /allow read, write: if false/);
+  assert.doesNotMatch(rules, /if true/);
 });

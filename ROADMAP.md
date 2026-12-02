@@ -1,5 +1,25 @@
 # TerraGuard AI (SureStep) — Engineering Roadmap
 
+## Phase 01 status — 2026-12-01
+
+Phase 01 cleanup is implemented on `refactor/project-audit-cleanup`. Exit is pending PR review and the external blockers below.
+
+1. **Security and truthfulness (implemented):** remove client Firestore access, deny rules by default, remove fabricated confidence percentages and automatic Ranger location context, retire dead assets/dependencies, consolidate CI, and preserve explicit demo/unavailable states.
+2. **Deployment recovery (critical, blocked):** choose and configure an owner-approved backend/ML deployment, route `/api/*` from the public origin, provide server-side secrets, and add health/smoke monitoring. Never substitute mocked production responses.
+3. **Data service (high):** design authenticated incident submission, moderation, provenance, retention, rate limiting and deletion. Use the Firebase Emulator or an isolated database for tests before replacing deny-all rules.
+4. **Model integrity (high):** pin the training/runtime stack, retrain and hash the artifact, create a real reference dataset and model card, measure calibration/error/failure modes, and keep outputs demo-only until independently validated.
+5. **Architecture and QA (medium):** split `App.tsx` by feature without changing behavior; add backend schema/unit tests, GPS watcher/session tests, modal keyboard/focus tests, coverage instrumentation and a deployed-route smoke check.
+6. **Release gate:** zero critical findings; no unreviewed public database access; deployed APIs pass health and failure tests; dependency/type/unit/build/E2E checks pass; docs and UI claims match observed behavior.
+
+### Current blockers
+
+- No authorized production deployment or provider credentials were available in this phase.
+- The checked-in deny-all Firestore rules were not deployed; current production rules must be verified by the project owner.
+- Camera/GPS and emergency sharing were tested through source/automation only, not on representative physical devices.
+- Model validity and safety calibration remain unproven.
+
+---
+
 **Status as of 2026-11-27:** Phase 0 baseline is documented in `AUDIT.md`; it is not a go-live sign-off. Phase 1 closeout is on a consolidated review branch. Work stays on a dedicated feature branch, never directly on `main`.
 
 ## Phase gates

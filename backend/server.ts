@@ -7,14 +7,20 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 
-app.use(express.json({ limit: '20mb' }));
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('X-Frame-Options', 'DENY');
+  next();
+});
+app.use(express.json({ limit: '11mb' }));
 
 // SureStep ML Risk Service proxy
 const ML_SERVICE_URL = process.env.ML_SERVICE_URL || 'http://127.0.0.1:8000';
 
 app.get('/api/ml/health', async (_req, res) => {
   try {
-    const response = await fetch(`${ML_SERVICE_URL}/health`);
+    const response = await fetch(`${ML_SERVICE_URL}/health`, { signal: AbortSignal.timeout(5000) });
     const data = await response.json();
     res.status(response.ok ? 200 : 503).json(data);
   } catch (error: any) {
@@ -28,6 +34,7 @@ app.post('/api/ml/predict-risk', async (req, res) => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(req.body),
+      signal: AbortSignal.timeout(10000),
     });
 
     const data = await response.json();
@@ -108,10 +115,10 @@ app.get('/api/natural-hazards', async (req, res) => {
 
 // Ranger AI provides general information and never fills in missing conditions.
 app.post('/api/ranger-chat', async (req, res) => {
-  const { message, history, context } = req.body ?? {};
+  const { message, history } = req.body ?? {};
 
-  if (typeof message !== 'string' || !message.trim()) {
-    return res.status(400).json({ error: 'Message is required' });
+  if (typeof message !== 'string' || !message.trim() || message.length > 1000) {
+    return res.status(400).json({ error: 'Message must be between 1 and 1000 characters' });
   }
 
   if (!ai) return res.status(503).json({ error: 'Ranger AI is unavailable' });
@@ -119,16 +126,12 @@ app.post('/api/ranger-chat', async (req, res) => {
   try {
     const systemPrompt = `You are SureStep Ranger AI. Provide general outdoor information in plain language.
 Do not give foot-placement instructions or make claims about the user's immediate safety.
-Do not infer a location, elevation, weather, hazards, or trail conditions when information is missing.
-Weather context, when provided, comes from a model.
-Device coordinates: ${typeof context?.coords === 'string' ? context.coords : 'Unavailable'}
-Device elevation: ${typeof context?.elevation === 'string' ? context.elevation : 'Unavailable'}
-Weather model: ${typeof context?.weather === 'string' ? context.weather : 'Unavailable'}`;
+  Do not infer a location, elevation, weather, hazards, or trail conditions. The client does not send device location.`;
 
     const contents = [
       ...(Array.isArray(history) ? history.slice(-6)
-        .filter(item => (item?.role === 'user' || item?.role === 'model') && typeof item.text === 'string')
-        .map(item => ({ role: item.role, parts: [{ text: item.text }] })) : []),
+        .filter(item => (item?.role === 'user' || item?.role === 'model') && typeof item.text === 'string' && item.text.length <= 1000)
+        .map(item => ({ role: item.role, parts: [{ text: item.text.trim() }] })) : []),
       { role: 'user', parts: [{ text: message.trim() }] },
     ];
 

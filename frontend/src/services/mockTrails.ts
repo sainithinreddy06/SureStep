@@ -40,38 +40,34 @@ export const MOCK_TRAILS: TrailRoute[] = [
         title: 'Late-Season Snow Bridge & Crevasse Risk',
         type: 'ice',
         severity: 'high',
-        description: 'Steep snowfield with undercut meltwater below Panorama Point. Microspikes & poles recommended.',
+        description: 'Fictional example used to demonstrate an unverified snow or ice note.',
         coordinates: { latitude: 46.8038, longitude: -121.7370 },
-        reportedAt: Date.now() - 3600000 * 4,
-        verifiedCount: 14
+        reportedAt: 0
       },
       {
         id: 'hz-2',
         title: 'Loose Talus & Scree on High Traverse',
         type: 'scree',
         severity: 'moderate',
-        description: 'Shifting volcanic rocks on steep slope above Glacier Vista. Mind footing to prevent sliding.',
+        description: 'Fictional example used to demonstrate an unverified loose-surface note.',
         coordinates: { latitude: 46.7975, longitude: -121.7410 },
-        reportedAt: Date.now() - 3600000 * 12,
-        verifiedCount: 8
+        reportedAt: 0
       }
     ],
     safePoints: [
       {
         id: 'sp-1',
-        name: 'Paradise Ranger Station & Wilderness Desk',
-        type: 'ranger_station',
+        name: 'Example trail reference point A',
+        type: 'trailhead',
         coordinates: { latitude: 46.7862, longitude: -121.7355 },
-        emergencyContact: '360-569-6600',
-        amenities: ['Emergency First Aid', 'Radio Dispatch', 'Potable Water', 'AED'],
-        operatingHours: '07:00 - 18:00'
+        amenities: ['Demo entry — location and services not verified']
       },
       {
         id: 'sp-2',
-        name: 'Panorama Emergency Shelter / Toilet',
+        name: 'Example trail reference point B',
         type: 'shelter',
         coordinates: { latitude: 46.8040, longitude: -121.7360 },
-        amenities: ['Windbreak Shelter', 'Emergency Radio Beacon', 'Solar SOS Box']
+        amenities: ['Demo entry — location and services not verified']
       }
     ]
   },
@@ -108,38 +104,34 @@ export const MOCK_TRAILS: TrailRoute[] = [
         title: 'Extremely Slippery Wet Granite Steps',
         type: 'water',
         severity: 'high',
-        description: 'Waterfall spray keeps granite steps slick with algae. Hold metal cables where provided; do not step over barriers.',
-        coordinates: { latitude: 37.7285, longitude: -121.5450 },
-        reportedAt: Date.now() - 3600000 * 2,
-        verifiedCount: 22
+        description: 'Fictional example used to demonstrate an unverified wet-surface note.',
+        coordinates: { latitude: 37.7285, longitude: -119.5450 },
+        reportedAt: 0
       },
       {
         id: 'hz-y2',
         title: 'Active Rockfall Warning Zone',
         type: 'rockfall',
         severity: 'critical',
-        description: 'Geologists report recent exfoliations near Clark Point after rain. Do not linger under cliff band.',
+        description: 'Fictional example used to demonstrate an unverified rockfall note.',
         coordinates: { latitude: 37.7270, longitude: -119.5375 },
-        reportedAt: Date.now() - 3600000 * 18,
-        verifiedCount: 31
+        reportedAt: 0
       }
     ],
     safePoints: [
       {
         id: 'sp-y1',
-        name: 'Happy Isles Emergency First Aid Station',
-        type: 'medical_point',
+        name: 'Example trail reference point A',
+        type: 'trailhead',
         coordinates: { latitude: 37.7329, longitude: -119.5582 },
-        emergencyContact: '209-379-1992',
-        amenities: ['Emergency Phone', 'Paramedic Post', 'Defibrillator', 'Fresh Water Station'],
-        operatingHours: '24/7 Phone'
+        amenities: ['Demo entry — location and services not verified']
       },
       {
         id: 'sp-y2',
-        name: 'Vernal Fall Footbridge Rest Area',
-        type: 'water_source',
+        name: 'Example trail reference point B',
+        type: 'shelter',
         coordinates: { latitude: 37.7302, longitude: -119.5490 },
-        amenities: ['Potable Water Tap', 'Emergency Call Box', 'Pit Toilets']
+        amenities: ['Demo entry — location and services not verified']
       }
     ]
   },
@@ -175,27 +167,25 @@ export const MOCK_TRAILS: TrailRoute[] = [
         title: 'Severe Exposure & Sudden 1,400ft Drop-Offs',
         type: 'scree',
         severity: 'critical',
-        description: 'Fin-ridge trail only a few feet wide with sheer drops on both sides. High wind gusts make this passage deadly. Maintain 3 points of contact.',
+        description: 'Fictional example used to demonstrate an unverified exposure note.',
         coordinates: { latitude: 37.2698, longitude: -112.9479 },
-        reportedAt: Date.now() - 3600000 * 1,
-        verifiedCount: 45
+        reportedAt: 0
       }
     ],
     safePoints: [
       {
         id: 'sp-a1',
-        name: 'The Grotto Ranger & Shuttle Station',
-        type: 'ranger_station',
+        name: 'Example trail reference point A',
+        type: 'trailhead',
         coordinates: { latitude: 37.2590, longitude: -112.9518 },
-        emergencyContact: '435-772-3328',
-        amenities: ['First Aid', 'Emergency Phone', 'Shuttle Evacuation', 'Water Refill']
+        amenities: ['Demo entry — location and services not verified']
       },
       {
         id: 'sp-a2',
-        name: 'Scout Lookout Turnback Platform',
+        name: 'Example trail reference point B',
         type: 'shelter',
         coordinates: { latitude: 37.2680, longitude: -112.9470 },
-        amenities: ['Rest Area', 'Turnback Decision Point', 'Wind Shield']
+        amenities: ['Demo entry — location and services not verified']
       }
     ]
   }

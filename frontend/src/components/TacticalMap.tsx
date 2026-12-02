@@ -64,6 +64,12 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
     }
   };
 
+  const getTileAttribution = (style: 'topo' | 'satellite' | 'standard') => {
+    if (style === 'topo') return 'Map data © OpenStreetMap contributors · Map style © OpenTopoMap';
+    if (style === 'satellite') return 'Tiles © Esri and imagery providers';
+    return 'Map data © OpenStreetMap contributors';
+  };
+
   // Initialize Map
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
@@ -72,12 +78,13 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
       center: [currentCoords.latitude, currentCoords.longitude],
       zoom: 15,
       zoomControl: false,
-      attributionControl: false
+      attributionControl: true
     });
 
     const tileLayer = L.tileLayer(getTileUrl(mapStyle), {
       maxZoom: 18,
-      subdomains: mapStyle === 'topo' ? 'abc' : ''
+      subdomains: mapStyle === 'topo' ? 'abc' : '',
+      attribution: getTileAttribution(mapStyle)
     }).addTo(map);
 
     tileLayerRef.current = tileLayer;
@@ -102,7 +109,8 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
     tileLayerRef.current.remove();
     const newLayer = L.tileLayer(getTileUrl(mapStyle), {
       maxZoom: 18,
-      subdomains: mapStyle === 'topo' ? 'abc' : ''
+      subdomains: mapStyle === 'topo' ? 'abc' : '',
+      attribution: getTileAttribution(mapStyle)
     }).addTo(mapInstanceRef.current);
     tileLayerRef.current = newLayer;
   }, [mapStyle]);
@@ -312,7 +320,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
         {isOffline && (
           <div className="bg-amber-950 px-2.5 py-1.5 rounded-lg border border-amber-600/70 text-xs text-amber-300 flex items-center gap-1.5 font-medium">
             <WifiOff className="w-3.5 h-3.5" />
-            <span>Offline Map Mode</span>
+            <span>Network offline · map tiles may be unavailable</span>
           </div>
         )}
       </div>
