@@ -2,7 +2,7 @@
 
 ## Phase 01 status — 2026-12-01
 
-Phase 01 cleanup was merged to `main` through pull request #20 at `6741f01`. Release approval remains pending the external blockers below.
+Phase 01 cleanup merged to `main` through pull request #20 at `6741f01`. A 2026-12-02 completion recheck passed the exact merged source checks; the subsequently merged Phase 02 lockfile includes the patched `ws` release required by the latest audit. Production release approval remains pending the external blockers below.
 
 1. **Security and truthfulness (implemented):** remove client Firestore access, deny rules by default, remove fabricated confidence percentages and automatic Ranger location context, retire dead assets/dependencies, consolidate CI, and preserve explicit demo/unavailable states.
 2. **Deployment recovery (critical, blocked):** choose and configure an owner-approved backend/ML deployment, route `/api/*` from the public origin, provide server-side secrets, and add health/smoke monitoring. Never substitute mocked production responses.
