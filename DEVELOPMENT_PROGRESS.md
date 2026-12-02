@@ -15,7 +15,7 @@ This file is the per-phase status record required by `AGENTS.md`. `PROGRESS.md` 
 
 ### Pending
 
-- Push `feat/backend-security-foundation`, open its pull request against the updated `main`, and complete review and merge.
+- Review and merge pull request [#21](https://github.com/sainithinreddy06/SureStep/pull/21) from `feat/backend-security-foundation` into `main`.
 - Run Firebase Emulator integration tests for persistence and cross-user denial; configure and verify Firestore TTL for `expiresAt`.
 - Configure a shared rate-limit store for multi-instance hosting and verify final origin/proxy/HTTPS settings in an isolated deployment.
 - Complete provider privacy/retention review, full-history secret scan, production routing smoke tests and physical-device camera/location checks.
@@ -33,7 +33,7 @@ This file is the per-phase status record required by `AGENTS.md`. `PROGRESS.md` 
 - Frontend TypeScript check and production build pass after client migration; generated JS is 487.00 kB (142.81 kB gzip).
 - Backend npm audit reports zero known vulnerabilities after updating the affected transitive `ws` package.
 - Public `GET /api/v1/health` and `GET /api/v1/status` both return 404 on the current Vercel deployment; source availability is not represented as deployed.
-- Revision and publication status: working branch `feat/backend-security-foundation`; not yet committed, pushed, deployed or merged at this checkpoint.
+- Revision and publication status: implementation commit `506f284` is pushed on `feat/backend-security-foundation`; pull request [#21](https://github.com/sainithinreddy06/SureStep/pull/21) is open, mergeable and targets `main`. Nothing was deployed or merged in Phase 02.
 
 ## 2026-12-01 — Permanent development guardrails
 
