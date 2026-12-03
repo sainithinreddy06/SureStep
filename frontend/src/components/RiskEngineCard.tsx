@@ -56,9 +56,9 @@ export const RiskEngineCard: React.FC<RiskEngineCardProps> = ({ assessment, comp
   const StatusIcon = theme.icon;
 
   return (
-    <div className={`rounded-xl border ${theme.border} ${theme.bg} p-4 backdrop-blur-sm transition-all shadow-sm`}>
+    <div className={`rounded-xl border ${theme.border} ${theme.bg} p-4 transition-all shadow-sm`}>
       {/* Top Header Row */}
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:justify-between">
         <div className="flex items-center gap-2.5">
           <div className={`p-2 rounded-lg ${theme.badgeBg} border`}>
             <StatusIcon className={`w-5 h-5 ${theme.text}`} />
@@ -71,7 +71,7 @@ export const RiskEngineCard: React.FC<RiskEngineCardProps> = ({ assessment, comp
               </span>
             </div>
             <div className="text-xs text-stone-400 flex items-center gap-2 mt-0.5">
-              <span>Heuristic confidence: <strong className="text-stone-200 font-mono">{assessment.confidence}%</strong></span>
+              <span>Unvalidated demo formula</span>
               {assessment.cooldownActive && (
                 <>
                   <span aria-hidden="true">·</span>
@@ -85,7 +85,7 @@ export const RiskEngineCard: React.FC<RiskEngineCardProps> = ({ assessment, comp
         {/* Toggle factors button */}
         <button
           onClick={() => setShowFactorDetails(v => !v)}
-          className="px-2.5 py-1 text-xs font-medium text-stone-300 hover:text-white bg-stone-900/80 hover:bg-stone-800 rounded-md border border-stone-700/60 flex items-center gap-1 transition-colors"
+          className="max-w-full self-start px-2.5 py-1 text-xs font-medium text-stone-300 hover:text-white bg-stone-900 hover:bg-stone-800 rounded-md border border-stone-700/60 flex items-center gap-1 transition-colors"
           aria-expanded={showFactorDetails}
         >
           {showFactorDetails ? 'Hide Breakdown' : 'Factor Breakdown'}
@@ -94,10 +94,9 @@ export const RiskEngineCard: React.FC<RiskEngineCardProps> = ({ assessment, comp
       </div>
 
 
-      {/* Confidence Penalties if any */}
-      {assessment.confidencePenalties.length > 0 && (
+      {assessment.limitations.length > 0 && (
         <div className="mt-2 text-[11px] text-amber-400/90 flex flex-wrap gap-x-3 gap-y-1">
-          {assessment.confidencePenalties.map((pen, i) => (
+          {assessment.limitations.map((pen, i) => (
             <span key={i} className="flex items-center gap-1">
               <span className="w-1 h-1 rounded-full bg-amber-400" />
               {pen}

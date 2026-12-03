@@ -64,6 +64,12 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
     }
   };
 
+  const getTileAttribution = (style: 'topo' | 'satellite' | 'standard') => {
+    if (style === 'topo') return 'Map data © OpenStreetMap contributors · Map style © OpenTopoMap';
+    if (style === 'satellite') return 'Tiles © Esri and imagery providers';
+    return 'Map data © OpenStreetMap contributors';
+  };
+
   // Initialize Map
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
@@ -72,12 +78,13 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
       center: [currentCoords.latitude, currentCoords.longitude],
       zoom: 15,
       zoomControl: false,
-      attributionControl: false
+      attributionControl: true
     });
 
     const tileLayer = L.tileLayer(getTileUrl(mapStyle), {
       maxZoom: 18,
-      subdomains: mapStyle === 'topo' ? 'abc' : ''
+      subdomains: mapStyle === 'topo' ? 'abc' : '',
+      attribution: getTileAttribution(mapStyle)
     }).addTo(map);
 
     tileLayerRef.current = tileLayer;
@@ -102,7 +109,8 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
     tileLayerRef.current.remove();
     const newLayer = L.tileLayer(getTileUrl(mapStyle), {
       maxZoom: 18,
-      subdomains: mapStyle === 'topo' ? 'abc' : ''
+      subdomains: mapStyle === 'topo' ? 'abc' : '',
+      attribution: getTileAttribution(mapStyle)
     }).addTo(mapInstanceRef.current);
     tileLayerRef.current = newLayer;
   }, [mapStyle]);
@@ -171,18 +179,18 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
       });
 
       const marker = L.marker([hz.coordinates.latitude, hz.coordinates.longitude], { icon });
-      marker.bindPopup(`
-        <div style="font-family: inherit; font-size: 12px; color: #f5f5f4;">
-          <div style="font-size: 10px; font-weight: 700; color: ${color}; text-transform: uppercase;">
-            ${hz.severity} HAZARD · ${hz.type}
-          </div>
-          <div style="font-weight: 600; font-size: 13px; margin: 2px 0 4px 0;">${hz.title}</div>
-          <div style="color: #d6d3d1; font-size: 11px; margin-bottom: 6px;">${hz.description}</div>
-          <div style="font-size: 10px; color: #a8a29e; border-top: 1px solid #44403c; padding-top: 4px;">
-            Verified by ${hz.verifiedCount} mountain hikers
-          </div>
-        </div>
-      `);
+      const popup = document.createElement('div');
+      popup.style.color = '#f5f5f4';
+      const title = document.createElement('strong');
+      title.textContent = hz.title;
+      const detail = document.createElement('div');
+      detail.textContent = `${hz.severity} · ${hz.type.replace('_', ' ')}`;
+      const description = document.createElement('div');
+      description.textContent = hz.description;
+      const source = document.createElement('small');
+      source.textContent = trail?.knownHazards.includes(hz) ? 'Example trail entry' : 'Saved on this device · Unverified';
+      popup.append(title, detail, description, source);
+      marker.bindPopup(popup);
 
       marker.on('click', () => {
         if (onSelectHazard) onSelectHazard(hz);
@@ -190,7 +198,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
 
       hazardGroupRef.current?.addLayer(marker);
     });
-  }, [hazards, onSelectHazard]);
+  }, [hazards, onSelectHazard, trail]);
 
   // Safe Refuges Layer
   useEffect(() => {
@@ -212,16 +220,17 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
       });
 
       const marker = L.marker([sp.coordinates.latitude, sp.coordinates.longitude], { icon });
-      marker.bindPopup(`
-        <div style="font-family: inherit; font-size: 12px; color: #f5f5f4;">
-          <div style="color: #38bdf8; font-size: 10px; font-weight: 700; text-transform: uppercase;">
-            ${sp.type.replace('_', ' ')}
-          </div>
-          <div style="font-weight: 600; font-size: 13px; margin: 2px 0 4px 0;">${sp.name}</div>
-          ${sp.emergencyContact ? `<div style="font-size: 11px; color: #38bdf8; margin-bottom: 4px;">Call: ${sp.emergencyContact}</div>` : ''}
-          <div style="font-size: 10px; color: #d6d3d1;">Amenities: ${sp.amenities.join(', ')}</div>
-        </div>
-      `);
+      const popup = document.createElement('div');
+      const name = document.createElement('strong');
+      name.textContent = sp.name;
+      const type = document.createElement('div');
+      type.textContent = sp.type.replace(/_/g, ' ');
+      const amenities = document.createElement('div');
+      amenities.textContent = `Listed amenities: ${sp.amenities.join(', ')}`;
+      const source = document.createElement('small');
+      source.textContent = 'Example trail waypoint · Unverified';
+      popup.append(name, type, amenities, source);
+      marker.bindPopup(popup);
 
       safeGroupRef.current?.addLayer(marker);
     });
@@ -283,15 +292,15 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
   };
 
   return (
-    <div className="relative w-full h-[520px] lg:h-[620px] bg-stone-950 rounded-2xl overflow-hidden border border-stone-800 shadow-2xl select-none">
+    <div className="relative w-full h-[520px] lg:h-[620px] bg-stone-950 rounded-2xl overflow-hidden border border-stone-800 select-none">
       {/* Map DOM */}
       <div ref={mapContainerRef} className="w-full h-full" />
 
       {/* Top HUD: Compact Tactical Telemetry */}
-      <div className="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-2">
-        <div className="bg-stone-950/90 backdrop-blur-md px-3 py-1.5 rounded-lg border border-stone-800 text-xs flex items-center gap-2.5 shadow-md">
+      <div className="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center gap-2 lg:right-44">
+        <div className="min-w-0 max-w-full bg-stone-950 px-3 py-1.5 rounded-lg border border-stone-800 text-xs flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <div className="flex items-center gap-1.5">
-            <span className={`w-2 h-2 rounded-full ${hasDeviceGps ? 'bg-emerald-400 animate-pulse' : 'bg-stone-500'}`} />
+            <span className={`w-2 h-2 rounded-full ${hasDeviceGps ? 'bg-emerald-400' : 'bg-stone-500'}`} />
             <span className="font-semibold text-stone-100">
               {hasDeviceGps ? 'Device GPS' : 'Demo position'} · {currentCoords.latitude.toFixed(4)}°, {currentCoords.longitude.toFixed(4)}°
             </span>
@@ -309,17 +318,17 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
         </div>
 
         {isOffline && (
-          <div className="bg-amber-950/90 backdrop-blur-md px-2.5 py-1.5 rounded-lg border border-amber-600/70 text-xs text-amber-300 flex items-center gap-1.5 shadow-md font-medium">
+          <div className="bg-amber-950 px-2.5 py-1.5 rounded-lg border border-amber-600/70 text-xs text-amber-300 flex items-center gap-1.5 font-medium">
             <WifiOff className="w-3.5 h-3.5" />
-            <span>Offline Map Mode</span>
+            <span>Network offline · map tiles may be unavailable</span>
           </div>
         )}
       </div>
 
       {/* Floating Tactical Controls (Right) */}
-      <div className="absolute top-3 right-3 z-20 flex flex-col gap-2">
+      <div className="absolute top-32 right-3 z-20 flex flex-col gap-2 sm:top-20 lg:top-3">
         {/* Style Switcher: Topo / Satellite / Standard */}
-        <div className="flex bg-stone-950/90 backdrop-blur-md rounded-lg border border-stone-800 p-0.5 shadow-md">
+        <div className="flex bg-stone-950 rounded-lg border border-stone-800 p-0.5">
           <button
             onClick={() => setMapStyle('topo')}
             className={`px-2 py-1 text-[11px] font-semibold rounded transition-colors ${
@@ -349,10 +358,10 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
         {/* Recenter */}
         <button
           onClick={handleRecenter}
-          className={`p-2.5 rounded-lg border shadow-md backdrop-blur-md transition-colors self-end ${
+          className={`p-2.5 rounded-lg border transition-colors self-end ${
             followUser
               ? 'bg-emerald-600 text-white border-emerald-500'
-              : 'bg-stone-950/90 text-stone-200 border-stone-800 hover:bg-stone-800'
+              : 'bg-stone-950 text-stone-200 border-stone-800 hover:bg-stone-800'
           }`}
           title="Recenter on hiker location"
         >
@@ -362,8 +371,8 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
         {/* Quick Log Hazard */}
         <button
           onClick={onOpenReportModal}
-          className="p-2.5 bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold rounded-lg border border-amber-400 shadow-lg transition-colors flex items-center justify-center self-end"
-          title="Pin verified hazard at current location"
+          className="p-2.5 bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold rounded-lg border border-amber-400 transition-colors flex items-center justify-center self-end"
+          title="Add a local hazard note"
         >
           <Plus className="w-4 h-4" />
         </button>
@@ -371,7 +380,7 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
 
       {/* Bottom Status Bar: Legend & Quick Safe Refuge */}
       <div className="absolute bottom-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-        <div className="pointer-events-auto bg-stone-950/85 backdrop-blur-md px-3 py-1.5 rounded-lg border border-stone-800 text-[11px] text-stone-400 flex items-center gap-3">
+        <div className="pointer-events-auto max-w-full bg-stone-950 px-3 py-1.5 rounded-lg border border-stone-800 text-[11px] text-stone-400 flex flex-wrap items-center gap-2">
           <span className="flex items-center gap-1.5 text-stone-300">
             <span className="w-2.5 h-0.5 bg-amber-500 rounded" />
             <span>Trail</span>
@@ -386,14 +395,14 @@ export const TacticalMap: React.FC<TacticalMapProps> = ({
           </span>
           <span className="flex items-center gap-1.5 text-sky-400">
             <Shield className="w-3 h-3 text-sky-400" />
-            <span>{safePoints.length} Refuges</span>
+            <span>{safePoints.length} example waypoints</span>
           </span>
         </div>
 
         {safePoints[0] && (
-          <div className="pointer-events-auto bg-stone-950/90 backdrop-blur-md px-3 py-1.5 rounded-lg border border-sky-800/60 text-[11px] text-sky-200 flex items-center gap-2">
+          <div className="pointer-events-auto bg-stone-950 px-3 py-1.5 rounded-lg border border-sky-800/60 text-[11px] text-sky-200 flex items-center gap-2">
             <Shield className="w-3.5 h-3.5 text-sky-400" />
-            <span>Nearest Refuge: <strong>{safePoints[0].name}</strong></span>
+            <span>Example waypoint: <strong>{safePoints[0].name}</strong></span>
           </div>
         )}
       </div>

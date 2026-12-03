@@ -1,21 +1,5 @@
-# SureStep Vision YOLO Models
+# SureStep terrain-risk model artifact
 
-The service automatically uses `yolo11n.pt` when no custom model is present. Ultralytics downloads that model on first startup.
+`terrain_risk_model.joblib` is a demo Random Forest artifact trained on synthetic data by `training/train.py`.
 
-For a SureStep-specific model, place your trained weights here as:
-
-`best.pt`
-
-When `best.pt` exists, it is used automatically instead of the generic YOLO model.
-
-Recommended future custom classes include:
-- person
-- wildlife
-- fire
-- smoke
-- fallen_tree
-- rock_obstacle
-- vehicle
-- water_hazard
-- ice
-- landslide
+It is not a vision model, safety certification, calibrated probability, or validated predictor of current trail conditions. The API exposes a demo score and level only. Before replacement or production use, record the training/runtime versions, dataset provenance, artifact hash, evaluation results, calibration limits, and rollback procedure.

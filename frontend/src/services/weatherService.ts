@@ -7,16 +7,37 @@ function mapWmoToCondition(code: number): WeatherCondition | null {
   if (code === 0) return 'sunny';
   if (code === 1 || code === 2) return 'partly_cloudy';
   if (code === 3) return 'cloudy';
-  if (code >= 45 && code <= 48) return 'fog';
-  if (code >= 51 && code <= 67) return 'rain';
-  if (code >= 71 && code <= 77) return 'snow';
-  if (code >= 80 && code <= 82) return 'rain';
-  if (code >= 85 && code <= 86) return 'snow';
-  if (code >= 95) return 'thunderstorm';
+  if ([45, 48].includes(code)) return 'fog';
+  if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67].includes(code)) return 'rain';
+  if ([71, 73, 75, 77].includes(code)) return 'snow';
+  if ([80, 81, 82].includes(code)) return 'rain';
+  if ([85, 86].includes(code)) return 'snow';
+  if ([95, 96, 97, 99].includes(code)) return 'thunderstorm';
   return null;
 }
 
+type Measurements = Omit<WeatherData, 'isCached' | 'condition' | 'warnings'>;
+
+function validateWeather(data: Measurements, isCached: boolean): WeatherData | null {
+  if (!data || ![data.temperature, data.apparentTemperature, data.windSpeed, data.windGusts,
+    data.humidity, data.precipitation, data.precipitationProbability, data.uvIndex,
+    data.elevation, data.validAt].every(Number.isFinite)) return null;
+  const condition = mapWmoToCondition(data.weatherCode);
+  if (!condition || data.validAt <= 0 || data.validAt > Date.now() + 15 * 60_000 ||
+      data.humidity < 0 || data.humidity > 100 || data.precipitationProbability < 0 ||
+      data.precipitationProbability > 100 || data.windSpeed < 0 || data.windGusts < 0 ||
+      data.precipitation < 0 || data.uvIndex < 0) return null;
+
+  const warnings: string[] = [];
+  if (data.windGusts >= 55) warnings.push(`Modelled wind gusts of ${Math.round(data.windGusts)} km/h.`);
+  if (condition === 'thunderstorm') warnings.push('The weather model indicates a thunderstorm.');
+  if (data.temperature <= 1) warnings.push('The weather model indicates near-freezing temperatures.');
+  return { ...data, condition, warnings, isCached };
+}
+
 export async function fetchLiveWeather(latitude: number, longitude: number, signal: AbortSignal): Promise<WeatherData | null> {
+  if (!Number.isFinite(latitude) || Math.abs(latitude) > 90 ||
+      !Number.isFinite(longitude) || Math.abs(longitude) > 180 || signal.aborted) return null;
   const cacheKey = `${WEATHER_CACHE_KEY}_${latitude.toFixed(3)}_${longitude.toFixed(3)}`;
 
   try {
@@ -32,22 +53,9 @@ export async function fetchLiveWeather(latitude: number, longitude: number, sign
       throw new Error('Incomplete Open-Meteo data');
     }
 
-    const condition = mapWmoToCondition(current.weather_code);
-    if (!condition) throw new Error('Unknown Open-Meteo weather code');
-    const validAt = current.time * 1000;
-    if (validAt > Date.now() + 15 * 60 * 1000) throw new Error('Invalid Open-Meteo model time');
-
-    const warnings: string[] = [];
-    if (current.wind_gusts_10m >= 55) {
-      warnings.push(`Modelled wind gusts of ${Math.round(current.wind_gusts_10m)} km/h.`);
-    }
-    if (condition === 'thunderstorm') warnings.push('The weather model indicates a thunderstorm.');
-    if (current.temperature_2m <= 1) warnings.push('The weather model indicates near-freezing temperatures.');
-
-    const weather: WeatherData = {
+    const weather = validateWeather({
       temperature: current.temperature_2m,
       apparentTemperature: current.apparent_temperature,
-      condition,
       weatherCode: current.weather_code,
       windSpeed: current.wind_speed_10m,
       windGusts: current.wind_gusts_10m,
@@ -56,10 +64,9 @@ export async function fetchLiveWeather(latitude: number, longitude: number, sign
       precipitationProbability: current.precipitation_probability,
       uvIndex: current.uv_index,
       elevation: data.elevation,
-      validAt,
-      isCached: false,
-      warnings,
-    };
+      validAt: current.time * 1000,
+    }, false);
+    if (!weather) throw new Error('Invalid Open-Meteo data');
 
     if (signal.aborted) return null;
     try {
@@ -73,10 +80,7 @@ export async function fetchLiveWeather(latitude: number, longitude: number, sign
     try {
       const cached = localStorage.getItem(cacheKey);
       if (cached) {
-        const parsed: WeatherData = JSON.parse(cached);
-        if (Number.isFinite(parsed?.validAt) && parsed.validAt > 0 && Array.isArray(parsed.warnings)) {
-          return { ...parsed, isCached: true };
-        }
+        return validateWeather(JSON.parse(cached), true);
       }
     } catch {
       // An unreadable cache cannot provide weather.

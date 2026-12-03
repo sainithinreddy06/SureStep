@@ -17,7 +17,6 @@ import {
   addCustomHazard,
   deleteHikeSession,
   getCustomHazards,
-  getEmergencyContacts,
   getSavedSessions,
   getUserSettings,
   saveHikeSession,
@@ -72,6 +71,8 @@ function getHaversineDistance(c1: Coordinates, c2: Coordinates): number {
   return R * c;
 }
 
+const riskRank = { low: 0, moderate: 1, high: 2, critical: 3 } as const;
+
 export default function App() {
   const [settings, setSettings] = useState(getUserSettings);
   // CAMERA FIRST: 'vision' is the primary default screen!
@@ -81,6 +82,7 @@ export default function App() {
   // GPS & Position State
   const [gpsStatus, setGpsStatus] = useState<GpsStatus>('simulating');
   const [demoCoords, setDemoCoords] = useState<Coordinates>({
+    source: 'demo',
     latitude: MOCK_TRAILS[0].coordinates[0][0],
     longitude: MOCK_TRAILS[0].coordinates[0][1],
     altitude: MOCK_TRAILS[0].baseElevationM,
@@ -97,12 +99,14 @@ export default function App() {
   // Trail Simulation State (indoor / testing fallback)
   const [simulationIndex, setSimulationIndex] = useState<number>(0);
   const [isSimulating, setIsSimulating] = useState<boolean>(true);
-  const simulationTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const simulationTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Breadcrumbs & Session
   const [breadcrumbs, setBreadcrumbs] = useState<Coordinates[]>([]);
   const [currentSession, setCurrentSession] = useState<HikeSession | null>(null);
   const [savedSessions, setSavedSessions] = useState<HikeSession[]>(getSavedSessions);
+
+  const [sessionError, setSessionError] = useState<string | null>(null);
 
   // Weather & Risk
   const [weatherRefresh, setWeatherRefresh] = useState(0);
@@ -158,8 +162,6 @@ export default function App() {
       setIsNetworkOffline(true);
     }
   };
-
-  const emergencyContacts = getEmergencyContacts();
 
   const allHazards = [
     ...(selectedTrail ? selectedTrail.knownHazards : []),
@@ -238,6 +240,13 @@ export default function App() {
   useEffect(() => {
     let cancelled = false;
 
+    if (!recentWeather) {
+      setMlPrediction(null);
+      setMlLoading(false);
+      setMlError('Current weather inputs are unavailable');
+      return;
+    }
+
     const runTerrainModel = async () => {
       setMlLoading(true);
       setMlError(null);
@@ -252,12 +261,12 @@ export default function App() {
               : 'forest';
 
         const prediction = await predictTerrainRisk({
-          elevation: Number(currentCoords.altitude || selectedTrail.baseElevationM),
+          elevation: Number(currentCoords.altitude ?? selectedTrail.baseElevationM),
           slope: currentSlope,
-          temperature: recentWeather?.temperature ?? 15,
-          humidity: recentWeather?.humidity ?? 55,
-          rainfall: recentWeather?.precipitation ?? 0,
-          wind_speed: recentWeather?.windSpeed ?? 15,
+          temperature: recentWeather.temperature,
+          humidity: recentWeather.humidity,
+          rainfall: recentWeather.precipitation,
+          wind_speed: recentWeather.windSpeed,
           earthquake_activity: Math.min(1, allHazards.filter((h) => h.type === 'rockfall').length / 10),
           historical_incidents: Math.min(12, selectedTrail.knownHazards.length),
           terrain_type: terrainType,
@@ -297,6 +306,7 @@ export default function App() {
     watchIdRef.current = navigator.geolocation.watchPosition(
       (pos) => {
         const coords: Coordinates = {
+          source: 'device',
           latitude: pos.coords.latitude,
           longitude: pos.coords.longitude,
           altitude: pos.coords.altitude,
@@ -309,9 +319,7 @@ export default function App() {
         setGpsStatus('tracking');
         setGpsDeniedAlert(false);
 
-        if (currentSession && currentSession.status === 'active') {
-          handleNewLocationPoint(coords);
-        }
+        handleNewLocationPoint(coords);
       },
       (err) => {
         console.warn('Geolocation error:', err);
@@ -348,6 +356,7 @@ export default function App() {
       const elev = selectedTrail.baseElevationM + (selectedTrail.maxElevationM - selectedTrail.baseElevationM) * Math.sin(distFraction * Math.PI);
 
       const nextCoords: Coordinates = {
+        source: 'demo',
         latitude: point[0],
         longitude: point[1],
         altitude: elev,
@@ -362,7 +371,7 @@ export default function App() {
 
       return nextIdx;
     });
-  }, [selectedTrail, currentSession]);
+  }, [selectedTrail]);
 
   useEffect(() => {
     if (isSimulating && gpsStatus === 'simulating' && currentSession?.status === 'active') {
@@ -379,35 +388,33 @@ export default function App() {
   }, [isSimulating, gpsStatus, currentSession?.status, stepSimulation]);
 
   // Record Location Breadcrumbs
-  const handleNewLocationPoint = (newPt: Coordinates) => {
+  const handleNewLocationPoint = useCallback((newPt: Coordinates) => {
     setBreadcrumbs((prev) => {
       if (prev.length === 0) return [newPt];
       const lastPt = prev[prev.length - 1];
       const distDelta = getHaversineDistance(lastPt, newPt);
       if (distDelta < 2) return prev;
 
-      if (currentSession && currentSession.status === 'active') {
-        const altDelta = Math.max(0, (newPt.altitude || 0) - (lastPt.altitude || 0));
-        setCurrentSession((curr) => {
-          if (!curr) return null;
+      setCurrentSession((curr) => {
+          if (!curr || curr.status !== 'active') return curr;
           return {
             ...curr,
             distanceMeters: curr.distanceMeters + distDelta,
-            elevationGainM: curr.elevationGainM + altDelta,
-            currentElevationM: newPt.altitude || curr.currentElevationM,
-            maxElevationM: Math.max(curr.maxElevationM, newPt.altitude || 0),
             breadcrumbs: [...curr.breadcrumbs, newPt]
           };
-        });
-      }
+      });
 
       return [...prev, newPt];
     });
-  };
+  }, []);
+
+  useEffect(() => () => {
+    if (watchIdRef.current !== null) navigator.geolocation.clearWatch(watchIdRef.current);
+  }, []);
 
   // Session Duration Timer
   useEffect(() => {
-    let timer: NodeJS.Timeout;
+    let timer: ReturnType<typeof setInterval> | undefined;
     if (currentSession && currentSession.status === 'active') {
       timer = setInterval(() => {
         setCurrentSession((curr) => {
@@ -419,8 +426,18 @@ export default function App() {
         });
       }, 1000);
     }
-    return () => clearInterval(timer);
+    return () => {
+      if (timer) clearInterval(timer);
+    };
   }, [currentSession?.status]);
+
+  useEffect(() => {
+    if (!riskAssessment) return;
+    setCurrentSession((session) => {
+      if (!session || session.status !== 'active' || riskRank[riskAssessment.level] <= riskRank[session.maxRiskLevel]) return session;
+      return { ...session, maxRiskLevel: riskAssessment.level };
+    });
+  }, [riskAssessment]);
 
   // Session Control Handlers
   const handleStartSession = () => {
@@ -432,10 +449,6 @@ export default function App() {
       status: 'active',
       durationSeconds: 0,
       distanceMeters: 0,
-      elevationGainM: 0,
-      currentElevationM: currentCoords.altitude || selectedTrail.baseElevationM,
-      maxElevationM: currentCoords.altitude || selectedTrail.baseElevationM,
-      avgSpeedKmh: 3.6,
       maxRiskLevel: riskAssessment?.level || 'low',
       breadcrumbs: [currentCoords]
     };
@@ -461,27 +474,29 @@ export default function App() {
       ...currentSession,
       endTime: Date.now(),
       status: 'completed',
-      maxRiskLevel: riskAssessment?.level || currentSession.maxRiskLevel
+      maxRiskLevel: currentSession.maxRiskLevel
     };
-    saveHikeSession(completedSession);
-    setSavedSessions(getSavedSessions());
-    setCurrentSession(null);
+    try {
+      setSavedSessions(saveHikeSession(completedSession));
+      setCurrentSession(null);
+      setSessionError(null);
+    } catch {
+      setCurrentSession({ ...currentSession, status: 'paused' });
+      setSessionError('Could not save this hike. Your track is kept open. Retry saving before closing this page.');
+    }
   };
 
   const handleDeleteSession = (id: string) => {
-    deleteHikeSession(id);
-    setSavedSessions(getSavedSessions());
+    try {
+      setSavedSessions(deleteHikeSession(id));
+      setSessionError(null);
+    } catch {
+      setSessionError('Could not delete this hike. Please try again.');
+    }
   };
 
   const handleAddHazard = (newHz: HazardReport) => {
-    addCustomHazard(newHz);
-    setCustomHazards(getCustomHazards());
-  };
-
-  const handleVerifyHazard = (id: string) => {
-    setCustomHazards((prev) =>
-      prev.map((h) => (h.id === id ? { ...h, verifiedCount: h.verifiedCount + 1 } : h))
-    );
+    setCustomHazards(addCustomHazard(newHz));
   };
 
   const handleSelectTrail = (trail: TrailRoute) => {
@@ -489,6 +504,7 @@ export default function App() {
     setSimulationIndex(0);
     const startPoint = trail.coordinates[0];
     const newCoords: Coordinates = {
+      source: 'demo',
       latitude: startPoint[0],
       longitude: startPoint[1],
       altitude: trail.baseElevationM,
@@ -501,21 +517,26 @@ export default function App() {
     setBreadcrumbs([gpsCoords ?? newCoords]);
   };
 
+  const openDemo = (tab: string) => {
+    stopBrowserGps();
+    setGpsStatus('simulating');
+    setIsSimulating(true);
+    setGpsDeniedAlert(false);
+    setShowLandingPage(false);
+    setActiveTab(tab);
+  };
+
   if (showLandingPage) {
     return (
       <LandingPage
-        onLaunchHUD={() => {
-          setShowLandingPage(false);
-          setActiveTab('vision');
-        }}
-        onOpenMap={() => {
+        onUseDeviceGps={() => {
           setShowLandingPage(false);
           setActiveTab('map');
+          if (!gpsCoords && gpsStatus !== 'requesting') startBrowserGps();
         }}
-        onOpenRisk={() => {
-          setShowLandingPage(false);
-          setActiveTab('risk');
-        }}
+        onLaunchHUD={() => openDemo('vision')}
+        onOpenMap={() => openDemo('map')}
+        onOpenRisk={() => openDemo('risk')}
         onOpenSafety={() => {
           setShowLandingPage(false);
           setActiveTab('safety');
@@ -548,7 +569,7 @@ export default function App() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 w-full max-w-7xl mx-auto p-3 sm:p-5 lg:p-6 space-y-4">
+      <main className="flex-1 min-w-0 w-full max-w-7xl mx-auto p-3 sm:p-5 lg:p-6 space-y-4">
         {/* Offline Connectivity Banner */}
         <OfflineConnectivityBanner
           isOffline={isEffectivelyOffline}
@@ -621,15 +642,16 @@ export default function App() {
           <div className="space-y-4">
             {/* Trail & GPS Selector Ribbon */}
             <div className="bg-stone-900/90 border border-stone-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="text-stone-400 font-medium">Selected Mountain Trail:</span>
+              <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+                <label htmlFor="trail-select" className="text-stone-400 font-medium">Selected Mountain Trail:</label>
                 <select
+                  id="trail-select"
                   value={selectedTrail.id}
                   onChange={(e) => {
                     const t = MOCK_TRAILS.find((x) => x.id === e.target.value);
                     if (t) handleSelectTrail(t);
                   }}
-                  className="bg-stone-950 border border-stone-800 rounded-lg px-2.5 py-1.5 font-semibold text-stone-200 focus:outline-none focus:border-emerald-500"
+                  className="w-full min-w-0 max-w-full sm:w-auto bg-stone-950 border border-stone-800 rounded-lg px-2.5 py-1.5 font-semibold text-stone-200 focus-visible:outline-2 focus-visible:outline-current"
                 >
                   {MOCK_TRAILS.map((trail) => (
                     <option key={trail.id} value={trail.id}>
@@ -639,7 +661,7 @@ export default function App() {
                 </select>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <button
                   onClick={() => {
                     if (gpsStatus === 'tracking') {
@@ -676,7 +698,7 @@ export default function App() {
 
             {/* Split View: Tactical Map + Hike Session Recorder */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <div className="lg:col-span-8">
+              <div className="min-w-0 lg:col-span-8">
                 <TacticalMap
                   currentCoords={currentCoords}
                   trail={selectedTrail}
@@ -690,8 +712,9 @@ export default function App() {
                 />
               </div>
 
-              <div className="lg:col-span-4 space-y-4">
+              <div className="min-w-0 lg:col-span-4 space-y-4">
                 {/* Active Hike Session Recorder */}
+                {sessionError && <p role="alert">{sessionError}</p>}
                 <SessionTracker
                   currentSession={currentSession}
                   onStartSession={handleStartSession}
@@ -758,21 +781,15 @@ export default function App() {
               units={settings.units}
             />
 
-            {/* Crowdsourced Hazards Log */}
+            {/* Local hazard notes */}
             <HazardsList
               hazards={allHazards}
               onOpenReportModal={() => setIsReportModalOpen(true)}
-              onVerifyHazard={handleVerifyHazard}
+              exampleHazards={selectedTrail.knownHazards}
             />
 
             {/* Persistent Firestore Historical Incidents Archive */}
-            <HistoricalIncidentDatabase
-              key={selectedTrail.id}
-              hasDeviceGps={Boolean(gpsCoords)}
-              trailId={selectedTrail.id}
-              trailName={selectedTrail.name}
-              currentCoords={currentCoords}
-            />
+            <HistoricalIncidentDatabase trailName={selectedTrail.name} />
           </div>
         )}
 
@@ -782,7 +799,6 @@ export default function App() {
             <SafetyCenter
               currentCoords={currentCoords}
               safePoints={allSafePoints}
-              emergencyContacts={emergencyContacts}
               key={gpsCoords ? 'device' : 'demo'}
               hasDeviceGps={Boolean(gpsCoords)}
               elevationMeters={currentCoords.altitude ?? null}
@@ -807,7 +823,7 @@ export default function App() {
       {/* Hazard Reporting Modal */}
       {isReportModalOpen && (
         <HazardReportingModal
-          currentCoords={currentCoords}
+          currentCoords={gpsCoords}
           onClose={() => setIsReportModalOpen(false)}
           onSubmit={handleAddHazard}
         />
@@ -833,8 +849,6 @@ export default function App() {
       <RangerAiChat
         isOpen={isChatOpen}
         onClose={() => setIsChatOpen(false)}
-        currentCoords={gpsCoords}
-        weatherSummary={recentWeather ? `Open-Meteo model: ${recentWeather.condition}, ${recentWeather.temperature}°C, ${recentWeather.windSpeed}km/h winds` : undefined}
       />
     </div>
   );

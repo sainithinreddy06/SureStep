@@ -1,17 +1,10 @@
 import React from 'react';
-import {
-  Eye,
-  Map,
-  Activity,
-  ArrowRight,
-  Footprints,
-  History
-} from 'lucide-react';
+import { Activity, ArrowRight, Eye, Footprints, History, Map } from 'lucide-react';
 import { TrailRoute } from '../types';
-import { MovingBackcountryBackground } from './MovingBackcountryBackground';
 import surestepLogo from '../assets/images/surestep-logo.png';
 
 interface LandingPageProps {
+  onUseDeviceGps: () => void;
   onLaunchHUD: () => void;
   onOpenMap: () => void;
   onOpenChat: () => void;
@@ -22,155 +15,68 @@ interface LandingPageProps {
 
 export const LandingPage: React.FC<LandingPageProps> = ({
   onLaunchHUD,
+  onUseDeviceGps,
   onOpenMap,
-  onOpenRisk,
-  activeTrail
+  onOpenRisk
 }) => {
+  const features = [
+    { title: 'Trail photo analysis', description: 'Capture or upload a photo to identify possible visible surface features.', label: 'Open demo camera view', icon: Footprints, action: onLaunchHUD },
+    { title: 'Trail map', description: 'Explore sample trail waypoints or connect device GPS to view your position.', label: 'Explore demo map', icon: Map, action: onOpenMap },
+    { title: 'Earthquake reports', description: 'View USGS earthquake reports when device GPS is available.', label: 'Explore demo risk inputs', icon: Activity, action: onOpenRisk || onLaunchHUD },
+    { title: 'Incident archive', description: 'Browse unverified incident reports associated with selected trails.', label: 'Explore demo trail archive', icon: History, action: onOpenRisk || onLaunchHUD }
+  ];
+
   return (
-    <div className="min-h-screen bg-stone-950 text-stone-100 flex flex-col font-sans selection:bg-emerald-500 selection:text-stone-950 relative overflow-hidden">
-      {/* Dynamic Project-Themed Moving Alpine Background (Parallax Mountain + Topo Contours + AI LiDAR Scan) */}
-      <MovingBackcountryBackground />
-
-      {/* Launchpage Dedicated Header */}
-      <header className="sticky top-0 z-30 flex items-center px-4 sm:px-8 py-3.5 bg-stone-950/90 backdrop-blur-md border-b border-stone-800">
-        <div className="flex items-center gap-3">
-          <img
-            src={surestepLogo}
-            alt="SureStep logo"
-            className="h-10 w-10 sm:h-11 sm:w-11 object-contain"
-          />
-
-          <div className="font-extrabold text-lg sm:text-xl tracking-tight text-white">
-            SureStep <span className="text-emerald-400">AI</span>
-          </div>
+    <div className="min-h-screen flex flex-col bg-[var(--tg-bg)] text-[var(--tg-text)] ">
+      <header className="border-b border-[var(--tg-border)] bg-[var(--tg-surface)]">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-4 sm:px-8">
+          <img src={surestepLogo} alt="" className="h-10 w-10 object-contain" />
+          <span className="text-xl font-bold tracking-tight">SureStep</span>
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="relative px-4 sm:px-6 py-12 md:py-20 max-w-6xl mx-auto flex-1 flex flex-col justify-center">
-        {/* Subtle Ambient Glow */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="text-center space-y-6 max-w-3xl mx-auto relative z-10">
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white uppercase leading-none">
-            Explore the trail. <br />
-            <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300 bg-clip-text text-transparent">
-              Plan your hike.
-            </span>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-12 sm:px-8 md:py-20">
+        <section aria-labelledby="landing-title" className="max-w-3xl">
+          <p className="mb-3 text-sm font-semibold text-[var(--tg-green)]">Trail information and exploration</p>
+          <h1 id="landing-title" className="text-4xl font-bold leading-tight tracking-tight text-[var(--tg-text)] sm:text-5xl">
+            Explore the trail.<br />Plan your hike.
           </h1>
-
-          <p className="text-sm sm:text-base text-stone-400 leading-relaxed max-w-2xl mx-auto">
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[var(--tg-text-secondary)]">
             SureStep includes experimental trail photo analysis, USGS earthquake reports, GPS tracking, and a community incident archive.
           </p>
-
-          {/* Primary Action Buttons */}
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
-            <button
-              onClick={onLaunchHUD}
-              className="py-4 px-8 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-extrabold rounded-2xl text-sm transition-all shadow-2xl shadow-emerald-950/80 flex items-center gap-2.5 uppercase tracking-wider group"
-            >
-              <Eye className="w-5 h-5 text-white" />
-              <span>Launch Whole Application (Camera HUD)</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--tg-text-secondary)]">
+            Demo data is simulated. Experimental analysis cannot establish trail or personal safety. SureStep is not an emergency service.
+          </p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <button type="button" onClick={onLaunchHUD} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg tg-primary-action px-5 py-3 font-semibold  focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--tg-green)]">
+              <Eye aria-hidden="true" className="h-5 w-5" /> Explore Demo
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </button>
-
-            <button
-              onClick={onOpenMap}
-              className="py-4 px-6 bg-stone-900 hover:bg-stone-800 border border-stone-800 text-stone-200 font-bold rounded-2xl text-sm transition-all flex items-center gap-2"
-            >
-              <Map className="w-4 h-4 text-amber-400" />
-              <span>Open Tactical Map</span>
+            <button type="button" onClick={onUseDeviceGps} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-[var(--tg-text-secondary)] bg-[var(--tg-surface)] px-5 py-3 font-semibold text-[var(--tg-green)] hover:bg-[var(--tg-surface-3)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--tg-green)]">
+              <Map aria-hidden="true" className="h-5 w-5" /> Use Device GPS
             </button>
           </div>
-        </div>
+        </section>
 
-        {/* 4 Core Mission Pillars Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-16 relative z-10">
-          {/* Card 1 */}
-          <div
-            onClick={onLaunchHUD}
-            className="bg-stone-900/90 border border-stone-800 p-5 rounded-2xl space-y-3 hover:border-emerald-500/60 transition-all cursor-pointer group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center group-hover:scale-105 transition-transform">
-              <Footprints className="w-5 h-5" />
-            </div>
-            <h3 className="font-bold text-sm text-stone-100 group-hover:text-emerald-300 transition-colors">
-              Trail Photo Analysis
-            </h3>
-            <p className="text-xs text-stone-400 leading-relaxed">
-              Capture or upload a photo to identify possible visible surface features.
-            </p>
-            <div className="text-[11px] font-bold text-emerald-400 flex items-center gap-1 pt-1">
-              <span>Launch Ground HUD</span>
-              <ArrowRight className="w-3 h-3" />
-            </div>
+        <section aria-labelledby="features-title" className="mt-12 border-t border-[var(--tg-border)] pt-8 md:mt-16">
+          <h2 id="features-title" className="mb-5 text-2xl font-bold text-[var(--tg-text)]">Explore the features</h2>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {features.map(({ title, description, label, icon: Icon, action }) => (
+              <button key={title} type="button" onClick={action} className="flex min-w-0 flex-col items-start gap-3 rounded-lg border border-[var(--tg-border)] bg-[var(--tg-surface)] p-5 text-left hover:border-[var(--tg-green)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--tg-green)]">
+                <Icon aria-hidden="true" className="h-6 w-6 text-[var(--tg-green)]" />
+                <span className="text-base font-bold text-[var(--tg-text)]">{title}</span>
+                <span className="text-sm leading-relaxed text-[var(--tg-text-secondary)]">{description}</span>
+                <span className="mt-auto inline-flex items-center gap-2 pt-2 text-sm font-semibold text-[var(--tg-green)]">
+                  {label}<ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+                </span>
+              </button>
+            ))}
           </div>
+        </section>
+      </main>
 
-          {/* Card 2 */}
-          <div
-            onClick={onOpenMap}
-            className="bg-stone-900/90 border border-stone-800 p-5 rounded-2xl space-y-3 hover:border-amber-500/60 transition-all cursor-pointer group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center group-hover:scale-105 transition-transform">
-              <Map className="w-5 h-5" />
-            </div>
-            <h3 className="font-bold text-sm text-stone-100 group-hover:text-amber-300 transition-colors">
-              Tactical Topo & Sat Map
-            </h3>
-            <p className="text-xs text-stone-400 leading-relaxed">
-              High-contrast contours, live satellite GPS breadcrumb tracking, ranger refuge shelters, and offline emergency coordinates.
-            </p>
-            <div className="text-[11px] font-bold text-amber-400 flex items-center gap-1 pt-1">
-              <span>Open Tactical Map</span>
-              <ArrowRight className="w-3 h-3" />
-            </div>
-          </div>
-
-          {/* Card 3 */}
-          <div
-            onClick={onOpenRisk || onLaunchHUD}
-            className="bg-stone-900/90 border border-stone-800 p-5 rounded-2xl space-y-3 hover:border-sky-500/60 transition-all cursor-pointer group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-400 flex items-center justify-center group-hover:scale-105 transition-transform">
-              <Activity className="w-5 h-5" />
-            </div>
-            <h3 className="font-bold text-sm text-stone-100 group-hover:text-sky-300 transition-colors">
-              Seismic & Geological Alerts
-            </h3>
-            <p className="text-xs text-stone-400 leading-relaxed">
-              Live USGS earthquake feed calculates distance from your position and sounds instant audible warnings for talus slides and cliff tremors.
-            </p>
-            <div className="text-[11px] font-bold text-sky-400 flex items-center gap-1 pt-1">
-              <span>View Live Telemetry</span>
-              <ArrowRight className="w-3 h-3" />
-            </div>
-          </div>
-
-          {/* Card 4 */}
-          <div
-            onClick={onOpenRisk || onLaunchHUD}
-            className="bg-stone-900/90 border border-stone-800 p-5 rounded-2xl space-y-3 hover:border-purple-500/60 transition-all cursor-pointer group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-400 flex items-center justify-center group-hover:scale-105 transition-transform">
-              <History className="w-5 h-5" />
-            </div>
-            <h3 className="font-bold text-sm text-stone-100 group-hover:text-purple-300 transition-colors">
-              Firestore Accident Archive
-            </h3>
-            <p className="text-xs text-stone-400 leading-relaxed">
-              Browse unverified incident reports associated with selected trails.
-            </p>
-            <div className="text-[11px] font-bold text-purple-400 flex items-center gap-1 pt-1">
-              <span>Browse Location Archive</span>
-              <ArrowRight className="w-3 h-3" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="py-6 border-t border-stone-800 text-center text-xs text-stone-500 px-4">
-        SureStep Alpine Terrain Intelligence & Safety System · Developed for Hikers & Mountain Rangers
+      <footer className="border-t border-[var(--tg-border)] px-4 py-6 text-center text-sm text-[var(--tg-text-secondary)]">
+        SureStep · Experimental trail information
       </footer>
     </div>
   );

@@ -25,8 +25,7 @@ export function calculateTerrainRisk(inputs: RiskEngineInputs): RiskAssessment {
     previousLevel
   } = inputs;
 
-  const penalties: string[] = [];
-  let confidence = 100;
+  const limitations: string[] = [];
 
   // 1. Evaluate Slope / Grade (25%)
   // Gentle (<8°): 10-25; Moderate (8°-18°): 25-50; Steep (18°-30°): 50-80; Extreme (>30°): 85-100
@@ -34,19 +33,18 @@ export function calculateTerrainRisk(inputs: RiskEngineInputs): RiskAssessment {
   let slopeSummary = `Simulated slope: ~${Math.round(slopeDegrees)}° grade. `;
   if (slopeDegrees > 28) {
     slopeScore = Math.max(85, slopeScore);
-    slopeSummary += 'Steep technical grade, heightened slip and slide potential.';
+    slopeSummary += 'The demo weighting increases for steeper grades.';
   } else if (slopeDegrees > 16) {
-    slopeSummary += 'Moderate alpine incline. Trekking poles advised for knee stabilization.';
+    slopeSummary += 'The demo weighting increases for moderate inclines.';
   } else {
-    slopeSummary += 'Mild grade; stable horizontal purchase under normal conditions.';
+    slopeSummary += 'The demo weighting is lower for mild grades.';
   }
 
   // 2. Evaluate Weather Factor (20%)
   let weatherScore = 15;
-  let weatherSummary = 'Clear conditions with low atmospheric risk.';
+  let weatherSummary = 'Weather model input is available.';
   if (!weather) {
-    confidence -= 25;
-    penalties.push('Current weather model data unavailable (confidence -25%)');
+    limitations.push('Current weather model data is unavailable.');
     weatherScore = 40;
     weatherSummary = 'Current model conditions are unavailable.';
   } else {
@@ -79,7 +77,7 @@ export function calculateTerrainRisk(inputs: RiskEngineInputs): RiskAssessment {
 
   // 3. Evaluate Terrain & Trail Condition (20%)
   let terrainScore = 20;
-  let terrainSummary = 'Solid bedrock and packed single-track with reliable purchase.';
+  let terrainSummary = 'Terrain is inferred only from the selected demo trail difficulty.';
   if (trailDifficulty === 'Extreme') {
     terrainScore = 90;
     terrainSummary = 'Technical exposure, knife-edge ridgelines, and unroped scrambling zones.';
@@ -93,7 +91,7 @@ export function calculateTerrainRisk(inputs: RiskEngineInputs): RiskAssessment {
 
   // 4. Evaluate Known Hazards in Proximity (20%)
   let hazardScore = 10;
-  let hazardSummary = 'No active critical hazards reported within 1,000m corridor.';
+  let hazardSummary = 'No demo hazard entry increased this factor.';
 
   // Check nearby hazards
   const nearbyCritical = activeHazards.filter(h => h.severity === 'critical');
@@ -102,38 +100,35 @@ export function calculateTerrainRisk(inputs: RiskEngineInputs): RiskAssessment {
 
   if (nearbyCritical.length > 0) {
     hazardScore = 92;
-    hazardSummary = `CRITICAL HAZARD IN PROXIMITY: ${nearbyCritical[0].title}. Verified by ${nearbyCritical[0].verifiedCount} reports.`;
+    hazardSummary = `Demo model input: nearby unverified entry “${nearbyCritical[0].title}”.`;
   } else if (nearbyHigh.length > 0) {
     hazardScore = 72;
-    hazardSummary = `High severity alert active: ${nearbyHigh[0].title}. Caution mandatory.`;
+    hazardSummary = `Demo model input: unverified high-severity entry “${nearbyHigh[0].title}”.`;
   } else if (nearbyModerate.length > 0) {
     hazardScore = 48;
     hazardSummary = `Moderate obstacle reported: ${nearbyModerate[0].title}.`;
   }
 
   // 5. Evaluate Elevation & Exposure (15%)
-  const elevationMeters = coordinates.altitude || (weather?.elevation ?? 1600);
+  const elevationMeters = coordinates.altitude ?? weather?.elevation ?? null;
   let elevationScore = 15;
-  let elevationSummary = `Altitude at ${Math.round(elevationMeters)}m. Normal oxygenation zone.`;
+  let elevationSummary = elevationMeters == null ? 'Elevation is unavailable.' : `Demo elevation input: ${Math.round(elevationMeters)} m.`;
 
-  if (elevationMeters >= 3500) {
+  if (elevationMeters != null && elevationMeters >= 3500) {
     elevationScore = 85;
     elevationSummary = `High altitude (${Math.round(elevationMeters)}m). Acute mountain sickness (AMS) risk and severe environmental exposure.`;
-  } else if (elevationMeters >= 2500) {
+  } else if (elevationMeters != null && elevationMeters >= 2500) {
     elevationScore = 60;
     elevationSummary = `Moderate alpine altitude (${Math.round(elevationMeters)}m). Subalpine thin air and rapid microclimate volatility.`;
-  } else if (elevationMeters >= 1800) {
+  } else if (elevationMeters != null && elevationMeters >= 1800) {
     elevationScore = 35;
     elevationSummary = `Subalpine threshold (${Math.round(elevationMeters)}m). Increased UV radiation and wind exposure.`;
   }
 
   // GPS Accuracy penalty
   if (!gpsAccuracyMeters || gpsAccuracyMeters > 35) {
-    confidence -= 20;
-    penalties.push(`Degraded GPS accuracy (±${gpsAccuracyMeters ? Math.round(gpsAccuracyMeters) : 50}m, confidence -20%)`);
+    limitations.push('Position accuracy is unavailable or worse than 35 m.');
   }
-
-  confidence = Math.max(20, Math.min(100, confidence));
 
   // Compute weighted sum
   // Slope: 25%, Weather: 20%, Terrain: 20%, Hazards: 20%, Elevation: 15%
@@ -210,31 +205,11 @@ export function calculateTerrainRisk(inputs: RiskEngineInputs): RiskAssessment {
     }
   }
 
-  // Recommendation generator based on dominant factor
-  let recommendation = 'Standard hiking caution: maintain situational awareness, hydrate, and verify your turnback timeline.';
-  if (level === 'critical') {
-    recommendation = 'HALT OR RETREAT: Terrain or atmospheric risk is critical. Do not attempt unroped exposed sections. Seek shelter or reverse along known route.';
-  } else if (level === 'high') {
-    if (hazardScore >= 70) {
-      recommendation = 'HAZARD AHEAD: Active hazard reported in your immediate path. Slow pace, scout foot placement, and do not cross unstable debris.';
-    } else if (weatherScore >= 65) {
-      recommendation = 'WEATHER THREAT: High winds or wet precipitation significantly reducing traction. Prepare rain gear and watch for slick rock slabs.';
-    } else if (slopeScore >= 70) {
-      recommendation = 'STEEP INCLINE: Utilize trekking poles, secure foot placement on firm rock or steps, and maintain safe spacing behind other hikers.';
-    } else {
-      recommendation = 'HIGH EXPOSURE: Exercise heightened vigilance. Stay centered on trail, avoid edge margins, and evaluate energy levels.';
-    }
-  } else if (level === 'moderate') {
-    recommendation = 'MODERATE CONDITIONS: Terrain contains uneven surfaces and moderate grade. Maintain steady pace and stay alert for trail markers.';
-  }
-
   return {
     overallScore: rawTotal,
     level,
-    confidence,
-    confidencePenalties: penalties,
+    limitations,
     factors,
-    primaryRecommendation: recommendation,
     cooldownActive,
     timestamp: Date.now()
   };

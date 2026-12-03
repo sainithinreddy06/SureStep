@@ -1,18 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  MessageSquare,
   Send,
   X,
   Bot,
   User,
-  Sparkles,
   RefreshCw,
   Copy,
   Check,
-  ShieldAlert,
-  ArrowRight
 } from 'lucide-react';
-import { Coordinates } from '../types';
 
 interface ChatMessage {
   id: string;
@@ -24,8 +19,6 @@ interface ChatMessage {
 interface RangerAiChatProps {
   isOpen: boolean;
   onClose: () => void;
-  currentCoords: Coordinates | null;
-  weatherSummary?: string;
 }
 
 const QUICK_QUESTIONS = [
@@ -36,9 +29,7 @@ const QUICK_QUESTIONS = [
 
 export const RangerAiChat: React.FC<RangerAiChatProps> = ({
   isOpen,
-  onClose,
-  currentCoords,
-  weatherSummary
+  onClose
 }) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [sendError, setSendError] = useState(false);
@@ -70,24 +61,20 @@ export const RangerAiChat: React.FC<RangerAiChatProps> = ({
     setSendError(false);
 
     try {
-      const response = await fetch('/api/ranger-chat', {
+      const response = await fetch('/api/v1/ranger/messages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(20000),
         body: JSON.stringify({
           message: text,
           history: messages.slice(-6).map(m => ({ role: m.role, text: m.text })),
-          context: {
-            coords: currentCoords ? `${currentCoords.latitude.toFixed(4)}°, ${currentCoords.longitude.toFixed(4)}°` : undefined,
-            elevation: currentCoords?.altitude == null ? undefined : `${Math.round(currentCoords.altitude)} m`,
-            weather: weatherSummary
-          }
         })
       });
 
       if (!response.ok) throw new Error('Ranger chat request failed');
-      const data = await response.json();
-      if (data?.isFallback || typeof data?.reply !== 'string' || !data.reply.trim()) {
+      const payload = await response.json();
+      const data = payload?.data;
+      if (typeof data?.reply !== 'string' || !data.reply.trim()) {
         throw new Error('Ranger AI is unavailable');
       }
 
@@ -119,8 +106,8 @@ export const RangerAiChat: React.FC<RangerAiChatProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="bg-stone-900 border border-stone-800 rounded-t-2xl sm:rounded-2xl w-full max-w-xl h-[85vh] sm:h-[620px] flex flex-col overflow-hidden shadow-2xl animate-in slide-in-from-bottom duration-200">
+    <div className="fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="bg-stone-900 border border-stone-800 rounded-t-2xl sm:rounded-2xl w-full max-w-xl h-[85vh] sm:h-[620px] flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-200">
         {/* Header */}
         <div className="p-3.5 bg-stone-950 border-b border-stone-800 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -132,7 +119,7 @@ export const RangerAiChat: React.FC<RangerAiChatProps> = ({
                 <h3 className="font-bold text-sm text-stone-100">Ranger AI Copilot</h3>
               </div>
               <div className="text-[11px] text-stone-400">
-                Experimental AI for general hiking questions
+                Experimental AI · no device location is shared
               </div>
             </div>
           </div>
@@ -203,7 +190,7 @@ export const RangerAiChat: React.FC<RangerAiChatProps> = ({
         </div>
 
         {/* Quick Suggestion Pills */}
-        <div className="px-3 py-2 bg-stone-950/90 border-t border-stone-800/80 flex items-center gap-1.5 overflow-x-auto text-[11px]">
+        <div className="px-3 py-2 bg-stone-950 border-t border-stone-800/80 flex items-center gap-1.5 overflow-x-auto text-[11px]">
           {QUICK_QUESTIONS.map((q, i) => (
             <button
               key={i}
@@ -230,13 +217,14 @@ export const RangerAiChat: React.FC<RangerAiChatProps> = ({
             onChange={e => setInput(e.target.value)}
             placeholder="Ask a general hiking question"
             aria-label="Ask Ranger AI"
+            maxLength={1000}
             className="flex-1 bg-stone-900 border border-stone-800 rounded-xl px-3.5 py-2.5 text-xs text-stone-100 placeholder-stone-500 focus:outline-none focus:border-emerald-500"
           />
           <button
             type="submit"
             aria-label="Send question"
             disabled={!input.trim() || isLoading}
-            className="p-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white rounded-xl transition-colors shadow-md"
+            className="p-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white rounded-xl transition-colors"
           >
             <Send className="w-4 h-4" />
           </button>

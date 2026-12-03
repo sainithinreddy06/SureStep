@@ -70,16 +70,6 @@ export const TerrainMLCard: React.FC<TerrainMLCardProps> = ({ prediction, loadin
           </div>
 
           <div>
-            <div className="flex items-center justify-between text-[11px] mb-1.5">
-              <span className="text-stone-400">Model confidence</span>
-              <span className="font-mono text-stone-200">{prediction.confidence}%</span>
-            </div>
-            <div className="h-1.5 bg-stone-800 rounded-full overflow-hidden">
-              <div className="h-full bg-emerald-500 rounded-full transition-all" style={{ width: `${prediction.confidence}%` }} />
-            </div>
-          </div>
-
-          <div>
             <div className="text-[10px] uppercase tracking-wider text-stone-500 font-bold mb-2">Primary factors</div>
             <div className="grid sm:grid-cols-2 gap-2">
               {prediction.top_factors.map((factor) => (

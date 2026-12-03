@@ -1,107 +1,69 @@
-import { EmergencyContact, HazardReport, HikeSession } from '../types';
+import { HazardReport, HikeSession } from '../types';
 
 const SESSIONS_STORAGE_KEY = 'surestep_hike_sessions';
 const CUSTOM_HAZARDS_KEY = 'surestep_custom_hazards';
-const CONTACTS_KEY = 'surestep_emergency_contacts';
 const SETTINGS_KEY = 'surestep_user_settings';
 
 export interface UserSettings {
   units: 'metric' | 'imperial';
   outdoorHighContrast: boolean;
-  weatherProvider: 'Open-Meteo' | 'Custom API';
-  hapticFeedback: boolean;
-  simulationSpeed: number; // 1x, 2x
 }
 
 const DEFAULT_SETTINGS: UserSettings = {
   units: 'metric',
-  outdoorHighContrast: true,
-  weatherProvider: 'Open-Meteo',
-  hapticFeedback: true,
-  simulationSpeed: 1
+  outdoorHighContrast: true
 };
-
-export const DEFAULT_CONTACTS: EmergencyContact[] = [
-  {
-    id: 'contact-1',
-    name: 'National Park Dispatch (24/7)',
-    phone: '360-569-6600',
-    relationship: 'Search & Rescue Dispatch'
-  },
-  {
-    id: 'contact-2',
-    name: 'Primary Backcountry Contact',
-    phone: '+1 (555) 234-8901',
-    relationship: 'Emergency Contact'
-  }
-];
 
 export function getSavedSessions(): HikeSession[] {
   try {
     const raw = localStorage.getItem(SESSIONS_STORAGE_KEY);
     if (!raw) return [];
-    return JSON.parse(raw);
+    const sessions = JSON.parse(raw);
+    return Array.isArray(sessions) ? sessions : [];
   } catch {
     return [];
   }
 }
 
-export function saveHikeSession(session: HikeSession): void {
-  try {
-    const existing = getSavedSessions();
-    const updated = [session, ...existing.filter(s => s.id !== session.id)];
-    localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(updated));
-  } catch (err) {
-    console.error('Failed to save session:', err);
+function readSessionsForWrite(): HikeSession[] {
+  const raw = localStorage.getItem(SESSIONS_STORAGE_KEY);
+  const sessions = raw ? JSON.parse(raw) : [];
+  if (!Array.isArray(sessions) || sessions.some(session => !session || typeof session.id !== 'string')) {
+    throw new Error('Saved sessions are unreadable');
   }
+  return sessions;
 }
 
-export function deleteHikeSession(id: string): void {
-  try {
-    const existing = getSavedSessions();
-    const updated = existing.filter(s => s.id !== id);
-    localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(updated));
-  } catch (err) {
-    console.error('Failed to delete session:', err);
-  }
+export function saveHikeSession(session: HikeSession): HikeSession[] {
+  const existing = readSessionsForWrite();
+  const updated = [session, ...existing.filter(s => s.id !== session.id)];
+  localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(updated));
+  return updated;
+}
+
+export function deleteHikeSession(id: string): HikeSession[] {
+  const updated = readSessionsForWrite().filter(s => s.id !== id);
+  localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(updated));
+  return updated;
 }
 
 export function getCustomHazards(): HazardReport[] {
   try {
     const raw = localStorage.getItem(CUSTOM_HAZARDS_KEY);
     if (!raw) return [];
-    return JSON.parse(raw);
+    const hazards = JSON.parse(raw);
+    return Array.isArray(hazards) ? hazards : [];
   } catch {
     return [];
   }
 }
 
-export function addCustomHazard(hazard: HazardReport): void {
-  try {
-    const existing = getCustomHazards();
-    const updated = [hazard, ...existing];
-    localStorage.setItem(CUSTOM_HAZARDS_KEY, JSON.stringify(updated));
-  } catch (err) {
-    console.error('Failed to save hazard report:', err);
-  }
-}
-
-export function getEmergencyContacts(): EmergencyContact[] {
-  try {
-    const raw = localStorage.getItem(CONTACTS_KEY);
-    if (!raw) return DEFAULT_CONTACTS;
-    return JSON.parse(raw);
-  } catch {
-    return DEFAULT_CONTACTS;
-  }
-}
-
-export function saveEmergencyContacts(contacts: EmergencyContact[]): void {
-  try {
-    localStorage.setItem(CONTACTS_KEY, JSON.stringify(contacts));
-  } catch (err) {
-    console.error('Failed to save emergency contacts:', err);
-  }
+export function addCustomHazard(hazard: HazardReport): HazardReport[] {
+  const raw = localStorage.getItem(CUSTOM_HAZARDS_KEY);
+  const existing: HazardReport[] = raw ? JSON.parse(raw) : [];
+  const updated = [hazard, ...existing];
+  localStorage.setItem(CUSTOM_HAZARDS_KEY, JSON.stringify(updated));
+  return updated;
 }
 
 export function getUserSettings(): UserSettings {

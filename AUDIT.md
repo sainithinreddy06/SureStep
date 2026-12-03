@@ -1,5 +1,85 @@
 # TerraGuard AI (SureStep) — Phase 0 Audit Snapshot
 
+## Phase 01 completion recheck — 2026-12-02
+
+Phase 01 pull request #20 is merged at `6741f01`, its required documents and cleanup changes are present, and the exact merged revision passes the Phase 01 type, build, regression and responsive-browser checks. A newly published high-severity `ws` denial-of-service advisory made the original backend dependency result stale; the merged Phase 02 lockfile now uses patched `ws` 8.23.1 and restores a zero-known-vulnerability backend audit.
+
+This confirms completion of the requested repository audit and cleanup, not production readiness. Public API routing still returns 404, deployed Firestore rules remain owner-unverified, physical-device checks were unavailable, and the synthetic ML artifact remains unvalidated with a known runtime-version warning.
+
+## Phase 02 backend/security follow-up — 2026-12-02
+
+- **SEC-01 — Addressed in source; deployment unverified.** Express now uses `/api/v1`, strict Zod schemas, 64 KiB normal JSON and bounded vision input, two rate-limit tiers, exact-origin CORS, Helmet, structured errors, request IDs, upstream validation, timeouts, cancellation and safe GET retries. Negative-path tests cover malformed/oversized/unauthorized/unavailable/timeout cases.
+- **AUTH-01 — Addressed in source; Firebase integration test pending.** Private session/report/account routes verify Firebase ID tokens with revocation checking and derive Firestore ownership only from the token UID. Browser Firestore rules remain deny-all. No production Firebase data or rules were accessed or changed.
+- **S2S-01 — Addressed in source; hosting control pending.** Express and FastAPI share a server-only bearer secret; FastAPI compares it in constant time and fails closed when it is missing. Production ML URLs must use HTTPS. Managed identity or mTLS remains preferred where supported.
+- **PRIV-01 — Partially addressed.** SureStep does not persist camera frames, Ranger accepts no location, private records have configurable retention timestamps, and user/resource deletion endpoints exist. Firestore TTL, provider retention review, consent copy and production deletion verification remain blocked on owner-approved infrastructure.
+- **DATA-03 — Addressed.** The UI no longer turns local magnitude/distance thresholds into a claimed earthquake alert or severity. It displays USGS-reported events as an earthquake monitor and keeps local trail conditions unknown.
+- **DEP-01 — Still confirmed and blocked.** Source clients now use `/api/v1`; read-only checks on 2026-12-02 found both public `/api/v1/health` and `/api/v1/status` returning 404. The Vercel project was not reconfigured or deployed. Same-origin production API routing still requires owner approval and an isolated smoke test.
+- **Dependency audit:** adding Firebase Admin exposed a high-severity transitive `ws` advisory; the lockfile was updated to the patched release. The final backend npm audit reports zero known vulnerabilities.
+
+New evidence is documented in `API_CONTRACTS.md`, `THREAT_MODEL.md` and `SECURITY_CHECKLIST.md`. These source changes are not a production-security sign-off.
+
+> Current Phase 01 update — 2026-12-01
+>
+> Branch: `refactor/project-audit-cleanup` from `origin/main` (`f7efd591`). The older snapshot remains below for history. This update is an engineering audit, not a safety certification or production approval.
+
+## Current audit outcome
+
+### Must fix
+
+| Severity | Confidence | Finding and evidence | Resolution/status |
+|---|---|---|---|
+| Critical | Confirmed | Checked-in Firestore rules allowed unauthenticated reads and writes; the browser submitted precise GPS and free text directly. | Client archive integration/config removed; rules changed to deny-all. Production rules remain unverified until an authorized deployment. |
+| Critical | Confirmed | The live Vercel site returned 404 for `/api/health`, `/api/ml/health`, and `/api/natural-hazards`; AI, ML and USGS features cannot work there. | UI retains explicit unavailable states. Production backend/serverless routing is blocked on deployment ownership/configuration. |
+| High | Confirmed | Ranger automatically sent precise coordinates, elevation and weather context to Gemini without a specific location-sharing action. | Location/weather context removed; client and server now enforce a 1,000-character message limit. |
+| High | Confirmed | Heuristic and synthetic-model values were labeled as confidence/tree-agreement percentages despite no calibration evidence. | Numeric confidence fields and UI removed; limitations and “unvalidated demo formula” are shown instead. |
+| High | Confirmed | Device GPS recording used a stale React closure, so a session started after GPS connection could fail to record later positions; the geolocation watcher also survived unmount. | Recording now uses functional state and the watcher is cleared on unmount. Peak risk no longer gets overwritten by only the final value. |
+| High | Confirmed | npm baseline reported 7 high frontend and 1 high + 1 moderate backend advisories. | Removed unused Firebase/motion dependencies and applied compatible updates; both npm audits report zero known vulnerabilities. |
+
+### Should fix
+
+| Severity | Confidence | Finding and evidence | Resolution/status |
+|---|---|---|---|
+| Medium | Confirmed | The risk engine asserted surface, corridor and walking-condition facts not present in its inputs, and generated unused foot-placement recommendations. | Copy now describes demo weighting/input limitations; recommendation generator removed. Broader model validation remains pending. |
+| Medium | Confirmed | Safety Center contained unsourced medical/rescue instructions and called DMS a rescue-radio standard. | Replaced with a non-medical emergency disclaimer and neutral coordinate wording. |
+| Medium | Confirmed | Leaflet disabled attribution for OpenStreetMap, OpenTopoMap and Esri. | Attribution enabled per selected tile provider; offline copy no longer claims an offline map. |
+| Medium | Confirmed | The ML CORS configuration combined wildcard origins with credentials even though the browser uses the Express proxy. | CORS middleware removed from FastAPI. |
+| Medium | Confirmed | Five CI workflows only ran on obsolete historical branch names and duplicated installs/scripts. | Removed them; the maintained PR workflow now runs all four Node regression files and Python 3.12. |
+| Medium | Confirmed | `App.tsx` is an 850-line orchestration component and modal focus/Escape behavior is inconsistent. | Documented for a behavior-preserving component split and accessibility phase; not rewritten during cleanup. |
+| Medium | Suspected | The tracked joblib artifact was produced with scikit-learn 1.8.0 while the declared/runtime environments observed other versions. Cross-version loading warns and may be unreliable. | Retrain/export in the pinned runtime and add artifact metadata/hash before any production use. No safety validation is claimed. |
+
+### Nice to have
+
+| Severity | Confidence | Finding and evidence | Resolution/status |
+|---|---|---|---|
+| Low | Confirmed | Unused YOLO client/weights, animation component, emergency-contact fallback, types and about 6 MB of unused imagery remained tracked. | Removed after whole-tree reference checks; binary/history recovery remains available through Git. |
+| Low | Confirmed | The initial JS bundle was 961.96 kB minified / 283.60 kB gzip. | Firebase removal reduced it to 490.60 kB / 144.20 kB; route-level splitting remains optional. |
+| Low | Confirmed | The Vite config used `__dirname`, producing a native config-loader warning. | Unused alias removed; warning eliminated. |
+
+## Baseline and post-cleanup verification
+
+| Check | Before cleanup | After cleanup |
+|---|---|---|
+| Frontend TypeScript | Pass, 3.30 s | Pass |
+| Backend TypeScript | Pass, 4.19 s | Pass |
+| Production build | Pass, 5.94 s total; 961.96 kB JS / 283.60 kB gzip | Pass; 489.90 kB JS / 143.51 kB gzip |
+| Node regression tests | 7/7 pass | 7/7 pass after archive/privacy assertions were updated |
+| ML unit tests | 3/3 pass with local version warnings | 3/3 pass; version warning remains an environment/artifact blocker |
+| npm audit | Frontend 7 high; backend 1 high + 1 moderate | 0 frontend; 0 backend |
+| Test coverage | No instrumentation/percentage configured | Unavailable; do not infer coverage from passing tests |
+
+## Feature decisions
+
+- **Retain:** explicitly labeled demo trail/map flow, device GPS opt-in, on-device hazard notes, hike sessions/GPX, Open-Meteo provenance states, USGS unavailable behavior, descriptive photo features, emergency-message preparation.
+- **Improve:** production API routing, GPS/session tests, modal keyboard/focus behavior, model artifact reproducibility, rate limiting/authentication, schema validation, Open-Meteo attribution, component boundaries, real coverage reporting.
+- **Remove/disable:** public Firestore archive/submission, fake confidence percentages, automatic Ranger location context, unsourced medical directions, dead YOLO/animation/assets, obsolete branch-only CI.
+- **Introduce:** authenticated/moderated incident service, explicit consent/retention policy for any location sharing, backend deployment health checks, calibrated evaluation dataset/model card, end-to-end deployment smoke test, accessibility regression checks.
+
+## Review verdict
+
+**Not production-ready.** The repository is materially safer and leaner, but the live API is absent, deployed Firestore rules are not verified, the synthetic model is not safety-validated, provider abuse controls are incomplete, and device/hardware behavior has not been tested on real hardware.
+
+---
+
 - **Date:** 2026-11-27
 - **Repository:** `sainithinreddy06/SureStep`
 - **Working branch / baseline:** `v0/phase-0-audit` at `97b8b12` (`Set Render Python version`; shallow checkout)
@@ -196,3 +276,27 @@ The audit did not intentionally write production data, submit a hazard, start a 
 - SAF-01 and DATA-01 follow-up: device and demo positions are tracked separately and labeled in the dashboard, map, HUD, and safety view. Both risk cards label simulated inputs. The SOS location tools require device GPS. Weather displays the Open-Meteo model time and labels saved or stale data. Weather failures without a same-location snapshot now show unavailable. The mocked weather regression, frontend TypeScript check, production build, and Chromium browser checks passed in [the isolated check](https://github.com/sainithinreddy06/SureStep/actions/runs/45964797007).
 
 - SAF-02 and DB-02 follow-up: removed generated foot-placement targets, canned Ranger advice, invented Ranger context and archive fixture writes. The archive distinguishes empty, unavailable and failed-save states. Existing Firestore records were left in place and are shown as unverified. Verified with [isolated GitHub Actions](https://github.com/sainithinreddy06/SureStep/actions/runs/45966273300): mocked AI and archive handler tests, frontend and backend type checks, the production build, and Chromium outage and retry checks.
+
+- SOS-01 follow-up: emergency location sharing now has separate prepare, share, and copy actions. The message records the GPS fix time. Sharing completion does not imply delivery. Removed the hardcoded emergency number and unverified trail phone links from Safety Center.
+
+- DATA-02 follow-up: removed client-side verification actions and counts. Local hazard notes require device GPS, preserve the draft on storage failure, and display their source in the list and map. The hazard popup renders report contents as plain text. Server-side moderation remains a Phase 2 item.
+
+- SOS-01 map follow-up: sample trail waypoints are labeled as unverified. Their popups omit unverified phone numbers and render stored fields as text. The map no longer presents the first sample waypoint as the nearest refuge.
+
+- Phase 1 closeout: removed simulated telemetry from the landing screen and offline banner, exposed explicit demo and device GPS entry points, removed a legacy verification-count claim in the risk breakdown, and removed successful ML scores for missing model or inputs. The terrain model remains experimental and its tree agreement is uncalibrated.
+
+## 2026-11-29 verification
+
+The local checkout has full history for its fetched refs. A signature scan of 187 distinct historical blobs identified the tracked Firebase client configuration. No values were logged. Coverage was limited to selected key and token patterns. Provider restrictions and a dedicated scanner remain outstanding.
+
+The weather fallback accepted incomplete cache objects with a timestamp and warnings array. The service now validates numeric fields, percentages, nonnegative measurements, supported weather codes and model time for cached and upstream data. It regenerates warnings and condition from validated values. Synthetic cache corruption, outage, valid zero, unknown code and cancellation checks passed.
+
+GitHub main includes PR #13. The deployment and API could not be reached from this session. Earlier production HTTP findings remain historical.
+
+Session persistence repair now preserves a paused track after save failure, reports deletion failures and rejects damaged history before writes. Synthetic storage regression and isolated frontend typecheck/build passed.
+
+Session telemetry follow-up removes fabricated initial speed and fallback elevation aggregates. Current and older tracks derive elevation gain from complete breadcrumbs with consistent source. Missing or unknown provenance displays unavailable. Eleven Node regressions and isolated frontend typecheck/build passed.
+
+## UI redesign follow-up (2026-11-29)
+
+Source review confirms a second global :root palette was overriding dark theme tokens; scoped it to the existing sunlight mode. Removed targeted decorative effects from shared CSS and active components. Runtime layout, contrast and interaction verification remain open; not a release approval.

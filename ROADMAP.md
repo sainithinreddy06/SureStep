@@ -1,6 +1,26 @@
 # TerraGuard AI (SureStep) — Engineering Roadmap
 
-**Status as of 2026-11-27:** Phase 0 baseline is documented in `AUDIT.md`; it is not a go-live sign-off. Phase 1 implementation is in progress on a feature branch. Work stays on a dedicated feature branch, never directly on `main`.
+## Phase 01 status — 2026-12-01
+
+Phase 01 cleanup merged to `main` through pull request #20 at `6741f01`. A 2026-12-02 completion recheck passed the exact merged source checks; the subsequently merged Phase 02 lockfile includes the patched `ws` release required by the latest audit. Production release approval remains pending the external blockers below.
+
+1. **Security and truthfulness (implemented):** remove client Firestore access, deny rules by default, remove fabricated confidence percentages and automatic Ranger location context, retire dead assets/dependencies, consolidate CI, and preserve explicit demo/unavailable states.
+2. **Deployment recovery (critical, blocked):** choose and configure an owner-approved backend/ML deployment, route `/api/*` from the public origin, provide server-side secrets, and add health/smoke monitoring. Never substitute mocked production responses.
+3. **Data service (high):** design authenticated incident submission, moderation, provenance, retention, rate limiting and deletion. Use the Firebase Emulator or an isolated database for tests before replacing deny-all rules.
+4. **Model integrity (high):** pin the training/runtime stack, retrain and hash the artifact, create a real reference dataset and model card, measure calibration/error/failure modes, and keep outputs demo-only until independently validated.
+5. **Architecture and QA (medium):** split `App.tsx` by feature without changing behavior; add backend schema/unit tests, GPS watcher/session tests, modal keyboard/focus tests, coverage instrumentation and a deployed-route smoke check.
+6. **Release gate:** zero critical findings; no unreviewed public database access; deployed APIs pass health and failure tests; dependency/type/unit/build/E2E checks pass; docs and UI claims match observed behavior.
+
+### Current blockers
+
+- No authorized production deployment or provider credentials were available in this phase.
+- The checked-in deny-all Firestore rules were not deployed; current production rules must be verified by the project owner.
+- Camera/GPS and emergency sharing were tested through source/automation only, not on representative physical devices.
+- Model validity and safety calibration remain unproven.
+
+---
+
+**Status as of 2026-11-27:** Phase 0 baseline is documented in `AUDIT.md`; it is not a go-live sign-off. Phase 1 closeout is on a consolidated review branch. Work stays on a dedicated feature branch, never directly on `main`.
 
 ## Phase gates
 
@@ -11,6 +31,14 @@
 - **Exit:** every finding has an owner, evidence, remediation and verification test; no production data is inspected or changed without approval.
 
 ### Phase 1 — Safety and data integrity
+
+- Closeout: explicit demo/device entry, truthful offline status, removal of decorative telemetry and verification claims, and unavailable states for missing weather, inputs or model. Phase 2 covers access controls and trusted moderation.
+
+- Tactical Map labels example waypoints in its legend, summary and popups. A sample waypoint no longer implies a nearby verified refuge or emergency contact.
+
+- Fifth checkpoint: hazard notes distinguish sample entries from unverified notes saved on this device. Creating a note requires device GPS and surfaces a storage failure. Trusted moderation and externally verified records remain part of the Phase 2 data model.
+
+- Fourth checkpoint: the Safety Center prepares a device GPS message for explicit sharing or copying, reports cancellation and failure, and leaves delivery unconfirmed. Unverified trail phone links were removed.
 
 - Third checkpoint: camera analysis returns only possible visible features. Ranger failures show an unavailable state, and the incident archive reads without inserting sample data. Existing records need an owner-approved provenance review. Verified with [isolated GitHub Actions](https://github.com/sainithinreddy06/SureStep/actions/runs/45966273300): mocked AI and archive handler tests, frontend and backend type checks, the production build, and Chromium outage and retry checks.
 
@@ -26,9 +54,10 @@
 
 ### Phase 2 — Security and privacy
 
-- Replace permissive Firestore rules with tested least-privilege policies and a documented identity/moderation model.
-- Add request/response schemas, coordinate/numeric/history limits, endpoint-specific body/image limits, rate/quota controls, safe errors, restricted CORS and deployed security headers.
-- Review XSS sinks, prompt injection, uploads, secrets/history, sensitive logging, location retention/deletion and dependency advisories.
+- **Source implementation complete on `feat/backend-security-foundation`; release gates remain open.** Browser Firestore rules remain deny-all while private server endpoints verify Firebase tokens and derive ownership from the verified UID.
+- Added versioned request/response contracts, coordinate/numeric/history limits, endpoint-specific body/image limits, rate/quota controls, safe errors, restricted CORS, security headers, timeout/cancellation and controlled GET retries.
+- Added authenticated server-to-server ML calls, privacy-limited Ranger/Vision behavior, retention timestamps, resource/account deletion, a threat model and negative-path tests.
+- Remaining: Firebase Emulator repository tests, shared distributed rate limiting, TTL configuration, provider/privacy review, full-history secret scan and isolated deployment verification.
 - **Approval gate:** no production data migration, deletion, paid-service usage or production configuration change without explicit approval.
 - **Exit:** isolated adversarial and access-control tests pass; secret scan covers full Git history; privacy and threat model are documented.
 
@@ -96,3 +125,15 @@
 2. **Production Firestore seed outcome unknown:** verify only with owner authorization and a backup; do not clean or alter records as part of this audit.
 3. **Vercel association mismatch:** CLI inspection and chat-linked project IDs differ; confirm intended project before production work.
 4. **Full-history secret scan outstanding:** current checkout is shallow and scanner binaries were unavailable.
+
+## 2026-11-29 phase reconciliation
+
+PR #13 merged at ac10eaf. Phase 0 remains partial pending provider ownership, a dedicated history scan and isolated accessibility checks. Phase 1 required a further weather validation fix. Phase 2 through 11 retain their exit gates above. The local phase branches contain work beyond main. See PROGRESS.md for the verification scope and publication status.
+
+Session persistence failure handling is implemented and locally tested. Session telemetry initialization and full device behavior remain Phase 1 gates.
+
+Session elevation provenance and initialization repairs are locally verified. Physical-device checks and pause/resume distance continuity remain open before Phase 1 sign-off.
+
+## UI redesign checkpoint (2026-11-29)
+
+Phase 6/7 in progress on `redesign/alpine-earth-ui`: landing, navigation and shared visual effect cleanup implemented; semantic theme mapping and all browser/CI exit gates remain pending. Preserve Phase 1 limitations and isolated test requirements.
